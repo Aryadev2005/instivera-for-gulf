@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instivera for the Gulf — Interactive Demo</title>
+<meta name="description" content="Interactive demo of Instivera EduSuite for Gulf schools and coaching centres: pick single modules or the full ERP. AED billing, VAT, WhatsApp, Arabic.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0b2545; --navy2:#13315c; --teal:#0f9d8a; --teal-l:#e3f5f2; --gold:#c9a227;
+  --bg:#f5f7fb; --card:#fff; --ink:#1b2433; --muted:#667085; --line:#e4e8f0;
+  --red:#d64545; --red-l:#fdecec; --amber:#d98b06; --amber-l:#fdf3e1; --green:#1a9e5c; --green-l:#e6f6ee;
+  --wa:#25d366; --radius:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Noto Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+[dir=rtl] body{font-family:"Noto Sans Arabic",Inter,system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:18px;letter-spacing:.3px}
+.logo span{color:var(--gold)}
+.tag{font-size:11px;background:rgba(255,255,255,.12);padding:3px 8px;border-radius:99px}
+header .spacer{flex:1}
+.inst-switch{display:flex;background:rgba(255,255,255,.1);border-radius:10px;padding:3px}
+.inst-switch button{background:none;border:0;color:#cfd8e6;padding:6px 12px;border-radius:8px;font-size:13px}
+.inst-switch button.on{background:#fff;color:var(--navy);font-weight:600}
+.hbtn{background:var(--teal);color:#fff;border:0;padding:8px 14px;border-radius:8px;font-weight:600}
+.hbtn.ghost{background:transparent;border:1px solid rgba(255,255,255,.35)}
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 56px)}
+aside{background:#fff;border-inline-end:1px solid var(--line);padding:14px 10px}
+aside .inst{padding:8px 10px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+aside .inst b{display:block;font-size:14px}
+aside .inst small{color:var(--muted)}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;cursor:pointer}
+.nav a:hover{background:var(--bg)}
+.nav a.on{background:var(--teal-l);color:var(--teal);font-weight:600}
+.nav .ic{width:26px;height:26px;border-radius:7px;background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--navy2)}
+.nav a.on .ic{background:var(--teal);color:#fff}
+.nav .sec{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:12px 10px 6px}
+.nav .locked{opacity:.45}
+main{padding:22px 26px 120px;max-width:1280px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.kpi small{color:var(--muted);display:block;margin-bottom:6px}
+.kpi b{font-size:22px}
+.kpi .d{font-size:12px;margin-top:4px}
+.up{color:var(--green)}.down{color:var(--red)}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px}
+.p-green{background:var(--green-l);color:var(--green)}.p-red{background:var(--red-l);color:var(--red)}.p-amber{background:var(--amber-l);color:var(--amber)}.p-teal{background:var(--teal-l);color:var(--teal)}.p-gray{background:var(--bg);color:var(--muted)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--muted);font-weight:600;font-size:12px}
+.btn{border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:8px;font-weight:600;font-size:13px}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.bars{display:flex;align-items:flex-end;gap:10px;height:160px;padding-top:10px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bars .b i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--teal)}
+.bars .b i.t{background:#c9d3e3}
+.bars small{color:var(--muted);font-size:11px}
+.alert{display:flex;gap:10px;padding:10px;border-radius:10px;margin-bottom:8px;align-items:flex-start}
+.alert .dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none}
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.col{background:#eef2f8;border-radius:10px;padding:8px;min-height:300px}
+.col h4{margin:4px 4px 8px;font-size:12px;display:flex;justify-content:space-between}
+.kc{background:#fff;border-radius:8px;padding:8px;margin-bottom:8px;border:1px solid var(--line);font-size:12px}
+.kc b{display:block;font-size:13px}
+.kc .src{font-size:10px;color:var(--muted)}
+.kc.new{animation:pop .6s}
+@keyframes pop{0%{transform:scale(.9);background:#dff7ef}100%{transform:scale(1)}}
+.phone{width:290px;border:10px solid #111;border-radius:34px;background:#ece5dd;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.phone .top{background:#075e54;color:#fff;padding:12px;font-weight:600;font-size:13px}
+.phone .chat{padding:10px;height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:85%;padding:7px 9px;border-radius:8px;font-size:12px;line-height:1.4;white-space:pre-line}
+.msg.in{background:#fff;align-self:flex-start}
+.msg.out{background:#dcf8c6;align-self:flex-end}
+.app{background:#f4f6fa}
+.app .top{background:var(--navy)}
+.app .chat{background:#f4f6fa}
+.appcard{background:#fff;border-radius:10px;padding:10px;font-size:12px}
+.heat{display:grid;gap:3px}
+.heat div{height:22px;border-radius:4px;font-size:10px;display:grid;place-items:center;color:#fff}
+.tt{display:grid;grid-template-columns:70px repeat(5,1fr);gap:4px}
+.tt div{padding:8px 4px;border-radius:6px;font-size:11px;text-align:center;background:#fff;border:1px solid var(--line)}
+.tt .h{background:transparent;border:0;font-weight:600;color:var(--muted)}
+.mod{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px;position:relative}
+.mod.on{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal-l)}
+.mod .prob{font-size:12px;color:var(--red);background:var(--red-l);padding:6px 8px;border-radius:8px}
+.mod .sol{font-size:12px;color:var(--muted)}
+.mod .price{font-weight:700}
+.switch{position:relative;width:40px;height:22px;background:#cfd6e2;border-radius:99px;border:0;flex:none}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--teal)}
+.switch.on::after{inset-inline-start:21px}
+.summary{position:sticky;top:76px}
+.big{font-size:28px;font-weight:700}
+.tour{position:fixed;bottom:16px;inset-inline-end:16px;width:360px;background:var(--navy);color:#fff;border-radius:14px;padding:14px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.tour small{color:var(--gold);font-weight:600;letter-spacing:.4px}
+.tour p{margin:6px 0 10px;line-height:1.45;font-size:13px}
+.tour .btn{background:rgba(255,255,255,.12);border:0;color:#fff}
+.tour .btn.pri{background:var(--teal)}
+.tour.min p,.tour.min .row.ctl{display:none}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:40;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.chk .box{width:18px;height:18px;border-radius:5px;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:11px;color:#fff}
+.chk .box.done{background:var(--green);border-color:var(--green)}
+.funnel div{height:34px;border-radius:8px;margin:6px auto;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px;font-weight:600;background:var(--navy2)}
+.note{font-size:12px;color:var(--muted)}
+input[type=number],select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:none}.g4,.g3,.kanban{grid-template-columns:1fr 1fr}.tour{width:calc(100% - 32px)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">INSTI<span>VERA</span></div>
+  <span class="tag" data-t="gulfEdition">Gulf Edition · Demo</span>
+  <div class="spacer"></div>
+  <div class="inst-switch" id="instSwitch">
+    <button data-inst="school" class="on" data-t="school">School</button>
+    <button data-inst="coaching" data-t="coaching">Coaching Centre</button>
+  </div>
+  <button class="hbtn ghost" id="langBtn">العربية</button>
+  <button class="hbtn" id="planBtn" data-t="buildPlan">Build your plan</button>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="inst" id="instCard"></div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <main id="view"></main>
+</div>
+
+<div class="tour" id="tour">
+  <div class="row between"><small id="tourStep"></small><button class="btn" id="tourMin">–</button></div>
+  <p id="tourText"></p>
+  <div class="row ctl"><button class="btn" id="tourPrev">‹ <span data-t="back">Back</span></button><button class="btn pri" id="tourNext"><span data-t="next">Next</span> ›</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const INST = {
+  school:{name:"Al Noor Indian School",nameAr:"مدرسة النور الهندية",city:"Al Qusais, Dubai",reg:"KHDA",curr:"CBSE · Global Curriculum ready",students:1450,capacity:1600,staff:96,avgFee:15000,unit:"students"},
+  coaching:{name:"Bright Minds Academy",nameAr:"أكاديمية برايت مايندز",city:"Al Nahda, Sharjah",reg:"Trade licence",curr:"JEE · NEET · CBSE Gr 9–12 · IGCSE tuition",students:320,capacity:400,staff:18,avgFee:6000,unit:"learners"}
+};
+const MODS = [
+  {id:"overview",ic:"OV",en:"Owner Dashboard",ar:"لوحة المالك",for:["school","coaching"],price:0,core:true,
+   prob:"Owner has no single view of seats, fees and staff.",sol:"Live numbers + AI alerts on one screen. Included with every plan."},
+  {id:"admissions",ic:"AD",en:"Admissions & Enquiry CRM",ar:"القبول وإدارة الاستفسارات",for:["school","coaching"],price:10,
+   prob:"Parent enquiries go cold inside WhatsApp chats and phone calls.",sol:"WhatsApp enquiry bot, pipeline from enquiry to enrolled, auto follow-ups."},
+  {id:"fees",ic:"FE",en:"Fees, VAT & WhatsApp Reminders",ar:"الرسوم والضريبة والتذكير عبر واتساب",for:["school","coaching"],price:12,
+   prob:"Fees arrive late; staff chase parents by phone every term.",sol:"AED invoices with 5% VAT, instalments, pay-by-link on WhatsApp, late-payment risk scoring."},
+  {id:"attendance",ic:"AT",en:"Attendance & Parent Alerts",ar:"الحضور وتنبيهات أولياء الأمور",for:["school","coaching"],price:6,
+   prob:"Absences are noticed late; parents are informed even later.",sol:"30-second roll call, instant WhatsApp/app alerts, class heatmaps."},
+  {id:"exams",ic:"EX",en:"Exams, Report Cards & AI Comments",ar:"الامتحانات وبطاقات التقارير",for:["school","coaching"],price:8,
+   prob:"Teachers spend days writing report-card remarks.",sol:"CBSE/IGCSE gradebooks, AI-drafted remarks, one-click publish to parents."},
+  {id:"batches",ic:"BT",en:"Batches, Tests & Rank Lists",ar:"الدفعات والاختبارات وقوائم الترتيب",for:["coaching"],price:10,
+   prob:"Batch timings, mock tests and ranks live in Excel and WhatsApp groups.",sol:"Batch scheduling, test series, auto rank lists, demo-class to enrolment tracking."},
+  {id:"timetable",ic:"TT",en:"AI Timetable",ar:"الجدول الذكي",for:["school","coaching"],price:4,
+   prob:"Timetables take weeks and break when one teacher leaves.",sol:"Generates a clash-free timetable in seconds with UAE rules (Arabic, Islamic Studies, Friday short day)."},
+  {id:"parentapp",ic:"PA",en:"Parent App (Arabic / English)",ar:"تطبيق أولياء الأمور",for:["school","coaching"],price:6,
+   prob:"Parents get updates from five different groups and apps.",sol:"One bilingual app: fees, attendance, results, notices, bus location."},
+  {id:"transport",ic:"TR",en:"Transport & Live Bus Tracking",ar:"النقل وتتبع الحافلات",for:["school"],price:6,
+   prob:"Parents call the school asking where the bus is.",sol:"Routes, live tracking, pickup alerts, RTA-ready attendant logs."},
+  {id:"compliance",ic:"KH",en:"KHDA / ADEK / SPEA & CBSE Reports",ar:"تقارير الهيئات التعليمية",for:["school"],price:8,
+   prob:"Regulator returns and CBSE Global Curriculum changes eat admin weeks.",sol:"Pre-built report packs and a readiness checklist, exported from live data."},
+  {id:"hr",ic:"HR",en:"Staff, Payroll & WPS",ar:"الموظفون والرواتب ونظام حماية الأجور",for:["school","coaching"],price:6,
+   prob:"Payroll and WPS salary files are prepared by hand.",sol:"Staff records, leave, payroll run and WPS SIF export."},
+  {id:"lms",ic:"LR",en:"Learning Resources & Homework",ar:"مصادر التعلم والواجبات",for:["school","coaching"],price:5,
+   prob:"Notes and homework are scattered across drives and chats.",sol:"One library by grade and subject, homework with due dates and submissions."}
+];
+const BUNDLE = {school:50, coaching:40};
+const MINIMUM = {school:15000, coaching:6000};
+
+const AR = {
+  gulfEdition:"إصدار الخليج · عرض تجريبي",school:"مدرسة",coaching:"مركز تدريس",buildPlan:"صمّم خطتك",back:"رجوع",next:"التالي",
+  modulesOn:"الوحدات المفعّلة",notInPlan:"غير مشمولة في الخطة",planPricing:"الخطة والأسعار",
+  students:"الطلاب",seats:"المقاعد المشغولة",feesColl:"الرسوم المحصلة هذا الفصل",overdue:"المتأخرات",attToday:"الحضور اليوم",enquiries:"استفسارات هذا الشهر",
+  aiAlerts:"تنبيهات الذكاء الاصطناعي",feeTrend:"تحصيل الرسوم شهريًا (ألف درهم)",welcome:"صباح الخير",
+};
+const tr = (k,en)=> state.lang==="ar" && AR[k] ? AR[k] : en;
+
+/* ---------------- STATE ---------------- */
+const state = {
+  inst:"school", lang:"en", view:"overview",
+  enabled:{school:new Set(MODS.filter(m=>m.for.includes("school")).map(m=>m.id)), coaching:new Set(MODS.filter(m=>m.for.includes("coaching")).map(m=>m.id))},
+  tour:0,
+  kanban:null, invoices:null, gradebook:null, tt:null, compliance:{}, roll:null, chat:null
+};
+const I = ()=>INST[state.inst];
+const aed = n=> "AED "+Math.round(n).toLocaleString("en-US");
+const $ = s=>document.querySelector(s);
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2400)}
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+
+/* seed data per institution */
+function seed(){
+  const s=state.inst==="school";
+  const fam=["Sharma","Menon","Khan","Pillai","Al Mansoori","D'Souza","Iyer","Qureshi","Nair","Haddad","Patel","Reddy","Fernandes","Rahman","Kapoor","Joseph"];
+  const kids=["Aarav","Diya","Ayaan","Meera","Omar","Sara","Kabir","Anaya","Rohan","Layla","Vihaan","Isha","Zayan","Riya","Arjun","Fatima"];
+  state.kanban={
+    "Enquiry":[["Patel family", s?"Grade 3":"JEE 2027 batch","WhatsApp bot"],["Mrs. Haddad",s?"KG 2":"NEET weekend","Website"],["Mr. Nair",s?"Grade 7":"Grade 10 Maths","Instagram"]],
+    "Visit booked":[["Rahman family",s?"Grade 1":"Demo class Sat 5pm","WhatsApp bot"],["Mrs. Iyer",s?"Grade 5":"IGCSE Physics","Referral"]],
+    "Assessment":[["Kapoor family",s?"Grade 9":"JEE scholarship test","Google"]],
+    "Offer sent":[["Mr. Fernandes",s?"Grade 2":"NEET 2027","WhatsApp bot"],["Al Mansoori family",s?"Grade 4":"Grade 11 PCM","Walk-in"]],
+    "Enrolled":[["Joseph family",s?"Grade 6":"JEE 2027","Referral"]]
+  };
+  const fee = s?[5200,4800,6100,5600]:[2400,1800,3000];
+  state.invoices = fam.slice(0,12).map((f,i)=>{
+    const amt=fee[i%fee.length], st = i<4?"Overdue":(i<7?"Due":"Paid");
+    return {fam:f+" family",kid:kids[i],grade:s?("Grade "+rnd(1,12)):["JEE 2027","NEET 2027","Grade 10 Maths"][i%3],amt,st,risk: st==="Paid"?0:rnd(st==="Overdue"?55:15, st==="Overdue"?92:60),sel:false,days: st==="Overdue"?rnd(8,40):0};
+  });
+  state.gradebook = kids.slice(0,8).map(k=>({name:k,m:[rnd(52,98),rnd(48,99),rnd(55,97),rnd(45,96)],c:""}));
+  state.tt=null; state.compliance={}; state.chat=null;
+  state.roll = kids.slice(0,10).map(k=>({name:k,p:true}));
+}
+seed();
+
+/* ---------------- RENDER SHELL ---------------- */
+function enabledMods(){return MODS.filter(m=>m.for.includes(state.inst) && state.enabled[state.inst].has(m.id))}
+function renderShell(){
+  document.documentElement.lang = state.lang; document.documentElement.dir = state.lang==="ar"?"rtl":"ltr";
+  $("#langBtn").textContent = state.lang==="ar"?"English":"العربية";
+  document.querySelectorAll("[data-t]").forEach(e=>{const k=e.dataset.t; if(!e._en) e._en=e.textContent; e.textContent = tr(k,e._en)});
+  document.querySelectorAll("#instSwitch button").forEach(b=>b.classList.toggle("on",b.dataset.inst===state.inst));
+  const i=I();
+  $("#instCard").innerHTML=`<b>${state.lang==="ar"?i.nameAr:i.name}</b><small>${i.city} · ${i.reg}</small><br><small>${i.curr}</small>`;
+  let h=`<div class="sec">${tr("modulesOn","Modules in your plan")}</div>`;
+  enabledMods().forEach(m=>h+=`<a data-v="${m.id}" class="${state.view===m.id?"on":""}"><span class="ic">${m.ic}</span>${state.lang==="ar"?m.ar:m.en}</a>`);
+  const off = MODS.filter(m=>m.for.includes(state.inst)&&!state.enabled[state.inst].has(m.id));
+  if(off.length){h+=`<div class="sec">${tr("notInPlan","Not in plan")}</div>`;off.forEach(m=>h+=`<a data-v="plan" class="locked"><span class="ic">${m.ic}</span>${state.lang==="ar"?m.ar:m.en}</a>`)}
+  h+=`<div class="sec"></div><a data-v="plan" class="${state.view==="plan"?"on":""}"><span class="ic">₳</span>${tr("planPricing","Plan & pricing")}</a>`;
+  $("#nav").innerHTML=h;
+  $("#nav").querySelectorAll("a").forEach(a=>a.onclick=()=>go(a.dataset.v));
+}
+function go(v){
+  if(v!=="plan" && !state.enabled[state.inst].has(v)) v="plan";
+  state.view=v; renderShell(); (VIEWS[v]||VIEWS.overview)(); window.scrollTo(0,0);
+}
+
+/* ---------------- VIEWS ---------------- */
+const VIEWS={};
+
+VIEWS.overview=()=>{
+  const i=I(), s=state.inst==="school";
+  const collected = i.students*i.avgFee*0.38, overdue = state.invoices.filter(x=>x.st==="Overdue").reduce((a,b)=>a+b.amt,0)*(s?38:12);
+  const months = s?["Sep","Oct","Nov","Dec","Jan","Feb"]:["Jun","Jul","Aug","Sep","Oct","Nov"];
+  const vals = s?[1820,1240,980,640,1710,1100]:[310,260,280,240,300,190];
+  const tgt  = s?[1900,1300,1100,900,1800,1300]:[330,300,300,280,320,300];
+  const mx=Math.max(...tgt);
+  $("#view").innerHTML=`
+  <h1>${tr("welcome","Good morning")}, ${s?"Mr. Varghese":"Ms. Fernandes"}</h1>
+  <p class="sub">${state.lang==="ar"?i.nameAr:i.name} · ${new Date().toLocaleDateString(state.lang==="ar"?"ar-AE":"en-GB",{weekday:"long",day:"numeric",month:"long"})}</p>
+  <div class="grid g4">
+    ${kpi(tr("students","Students enrolled"),i.students.toLocaleString(),`<span class="up">▲ ${s?"6.2%":"14%"} vs last year</span>`)}
+    ${kpi(tr("seats","Seats filled"),Math.round(i.students/i.capacity*100)+"%",`${i.capacity-i.students} seats open`)}
+    ${kpi(tr("feesColl","Fees collected this term"),aed(collected),`<span class="up">▲ 11 days faster than last term</span>`)}
+    ${kpi(tr("overdue","Overdue"),aed(overdue),`<span class="down">${s?"148":"23"} families</span>`)}
+    ${kpi(tr("attToday","Attendance today"),s?"94.1%":"89.4%",`${s?"86":"34"} absences · parents alerted`)}
+    ${kpi(tr("enquiries","Enquiries this month"),s?"212":"96",`<span class="up">38 from WhatsApp bot</span>`)}
+    ${kpi("Staff",i.staff,`Payroll run due in 6 days`)}
+    ${kpi("Report cards",s?"Term 1 ready":"Mock test 4 ranked",`AI remarks drafted`)}
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h2>${tr("feeTrend","Fee collection by month (AED '000)")}</h2>
+      <div class="bars">${vals.map((v,k)=>`<div class="b"><small>${v}</small><i style="height:${v/mx*100}%"></i><small>${months[k]}</small></div>`).join("")}</div>
+      <p class="note">Teal = collected. Target for the year: ${aed(i.students*i.avgFee)}.</p></div>
+    <div class="card"><h2>${tr("aiAlerts","AI alerts")}</h2>
+      ${alertRow("red",`${s?"23":"7"} families likely to pay late this month`,`Based on payment history. <a href="#" data-go="fees">Send WhatsApp reminders →</a>`)}
+      ${alertRow("amber",`${s?"Grade 7B attendance down 9% in 2 weeks":"NEET weekend batch: 5 learners missed 3 tests"}`,`<a href="#" data-go="attendance">View heatmap →</a>`)}
+      ${alertRow("amber",`${s?"17":"9"} enquiries unanswered for over 24 hours`,`<a href="#" data-go="admissions">Open pipeline →</a>`)}
+      ${alertRow("green",s?"CBSE Global Curriculum: 9 of 12 readiness items done":"Demo-class conversion up to 41% this month",s?`<a href="#" data-go="compliance">See checklist →</a>`:`<a href="#" data-go="batches">See funnel →</a>`)}
+    </div>
+  </div>`;
+  bindGo();
+};
+const kpi=(l,v,d)=>`<div class="card kpi"><small>${l}</small><b>${v}</b><div class="d">${d}</div></div>`;
+const alertRow=(c,t,d)=>`<div class="alert" style="background:var(--${c}-l)"><span class="dot" style="background:var(--${c})"></span><div><b>${t}</b><div class="note">${d}</div></div></div>`;
+function bindGo(){document.querySelectorAll("[data-go]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go)})}
+
+VIEWS.admissions=()=>{
+  const cols=Object.keys(state.kanban);
+  $("#view").innerHTML=`
+  <div class="row between"><div><h1>Admissions & Enquiry CRM</h1><p class="sub">Every enquiry from WhatsApp, website, Instagram and walk-ins lands here — nobody goes cold.</p></div>
+  <button class="btn wa" id="simEnq">Simulate a WhatsApp enquiry</button></div>
+  <div class="grid" style="grid-template-columns:1fr 300px;align-items:start">
+    <div class="kanban">${cols.map(c=>`<div class="col"><h4>${c}<span class="pill p-gray">${state.kanban[c].length}</span></h4>${state.kanban[c].map((k,ix)=>`<div class="kc ${k[3]?"new":""}"><b>${k[0]}</b>${k[1]}<div class="src">via ${k[2]}</div>${c!=="Enrolled"?`<button class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px" data-mv="${c}|${ix}">Move →</button>`:""}</div>`).join("")}</div>`).join("")}</div>
+    <div><div class="phone"><div class="top">Instivera Admissions Bot · WhatsApp</div><div class="chat" id="chat"></div></div>
+    <p class="note">The bot answers fees, seats and visit slots 24/7 in English or Arabic, then drops the lead into the pipeline.</p></div>
+  </div>`;
+  renderChat();
+  document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const [c,ix]=b.dataset.mv.split("|");const nxt=cols[cols.indexOf(c)+1];const item=state.kanban[c].splice(ix,1)[0];item[3]=false;state.kanban[nxt].unshift(item);if(nxt==="Enrolled")toast("Enrolled! Fee invoice and parent-app invite sent automatically.");VIEWS.admissions()});
+  $("#simEnq").onclick=simEnquiry;
+};
+function renderChat(){
+  const s=state.inst==="school";
+  if(!state.chat) state.chat=[];
+  if(!$("#chat")) return;
+  $("#chat").innerHTML = state.chat.length? state.chat.map(m=>`<div class="msg ${m[0]}">${m[1]}</div>`).join("") : `<div class="note" style="text-align:center;margin-top:150px">Click “Simulate a WhatsApp enquiry”</div>`;
+  $("#chat").scrollTop=9999;
+}
+function simEnquiry(){
+  const s=state.inst==="school", ar=state.lang==="ar";
+  const script = s?[
+    ["in", ar?"السلام عليكم، هل يوجد مقعد في الصف الثالث للعام القادم؟ وكم الرسوم؟":"Hi, do you have a Grade 3 seat for next year? What are the fees?"],
+    ["out", ar?"وعليكم السلام! نعم، يتوفر 6 مقاعد في الصف الثالث.\nالرسوم السنوية: 15,400 درهم (معتمدة من KHDA) + ضريبة 5%.\nهل تودّون حجز زيارة للمدرسة؟":"Welcome to Al Noor Indian School! Yes — 6 seats left in Grade 3.\nAnnual fee: AED 15,400 (KHDA-approved) + 5% VAT, payable in 3 instalments.\nWould you like to book a campus visit?"],
+    ["in", ar?"نعم، يوم السبت إن أمكن":"Yes please, Saturday if possible"],
+    ["out", ar?"تم الحجز ✅ السبت 10:30 صباحًا.\nسنرسل لكم الموقع وقائمة المستندات المطلوبة.":"Booked ✅ Saturday 10:30 am.\nWe've sent the location pin and the document checklist (passport, Emirates ID, last report card)."]
+  ]:[
+    ["in", ar?"مرحبا، هل لديكم دفعة JEE مسائية؟":"Hi, do you have an evening JEE batch for Grade 11?"],
+    ["out", ar?"نعم! دفعة JEE 2027 المسائية: الأحد–الخميس 5–7 مساءً.\nالرسوم: 2,400 درهم للفصل + ضريبة 5%.\nهل تود حضور حصة تجريبية مجانية؟":"Yes! JEE 2027 Evening batch: Sun–Thu, 5–7 pm.\nFee: AED 2,400 per term + 5% VAT.\nWant a free demo class this week?"],
+    ["in", ar?"نعم يوم الثلاثاء":"Yes, Tuesday"],
+    ["out", ar?"تم الحجز ✅ الثلاثاء 5 مساءً.":"Booked ✅ Tuesday 5 pm demo class. See you there!"]
+  ];
+  state.chat=[]; let k=0;
+  const step=()=>{ if(k<script.length){state.chat.push(script[k++]);renderChat();setTimeout(step,900)} else {
+      state.kanban["Visit booked"].unshift([s?"Thomas family":"Rizwan (Grade 11)", s?"Grade 3 · visit Sat 10:30":"JEE 2027 · demo Tue 5pm","WhatsApp bot",true]);
+      toast("New lead added to pipeline — counsellor notified"); setTimeout(()=>{ if(state.view==="admissions"){const c=state.chat;VIEWS.admissions();state.chat=c;renderChat()} },400);
+  }};
+  step();
+}
+
+VIEWS.fees=()=>{
+  const inv=state.invoices, sum=(f)=>inv.filter(f).reduce((a,b)=>a+b.amt*1.05,0);
+  $("#view").innerHTML=`
+  <h1>Fees, VAT & WhatsApp Reminders</h1><p class="sub">AED invoices with 5% VAT, instalment plans and pay-by-link reminders on WhatsApp. AI flags who is likely to pay late.</p>
+  <div class="grid g4">${kpi("Collected (shown families)",aed(sum(x=>x.st==="Paid")),"incl. VAT")}${kpi("Due this month",aed(sum(x=>x.st==="Due")),"")}${kpi("Overdue",aed(sum(x=>x.st==="Overdue")),`<span class="down">${inv.filter(x=>x.st==="Overdue").length} families</span>`)}${kpi("Avg. days to pay",state.inst==="school"?"9 days":"6 days",`<span class="up">was 21 days before Instivera</span>`)}</div>
+  <div class="grid" style="grid-template-columns:1fr 300px;margin-top:14px;align-items:start">
+  <div class="card">
+    <div class="row between"><h2>Invoices</h2><div class="row"><button class="btn" id="selRisk">Select overdue + high risk</button><button class="btn wa" id="sendWa">Send WhatsApp reminders</button></div></div>
+    <table><thead><tr><th></th><th>Family</th><th>Student</th><th>Amount</th><th>VAT 5%</th><th>Total</th><th>Status</th><th>Late-pay risk</th></tr></thead><tbody>
+    ${inv.map((x,i)=>`<tr><td><input type="checkbox" data-i="${i}" ${x.sel?"checked":""} ${x.st==="Paid"?"disabled":""}></td><td>${x.fam}</td><td>${x.kid} · ${x.grade}</td><td>${aed(x.amt)}</td><td>${aed(x.amt*.05)}</td><td><b>${aed(x.amt*1.05)}</b></td>
+    <td><span class="pill ${x.st==="Paid"?"p-green":x.st==="Due"?"p-amber":"p-red"}">${x.st}${x.days?` · ${x.days}d`:""}</span></td>
+    <td>${x.st==="Paid"?"—":`<span class="pill ${x.risk>65?"p-red":x.risk>40?"p-amber":"p-gray"}">${x.risk}%</span>`}</td></tr>`).join("")}
+    </tbody></table>
+    <p class="note">Instalments, sibling discounts and KHDA-approved fee heads are configured per school. Payments via card, Apple Pay and bank transfer through a UAE gateway.</p>
+  </div>
+  <div><div class="phone"><div class="top">${I().name} · WhatsApp</div><div class="chat" id="waprev"><div class="note" style="text-align:center;margin-top:150px">Reminder preview appears here</div></div></div></div>
+  </div>`;
+  document.querySelectorAll("[data-i]").forEach(c=>c.onchange=()=>{inv[c.dataset.i].sel=c.checked});
+  $("#selRisk").onclick=()=>{inv.forEach(x=>x.sel = x.st!=="Paid" && (x.st==="Overdue"||x.risk>50));VIEWS.fees()};
+  $("#sendWa").onclick=()=>{
+    const sel=inv.filter(x=>x.sel); if(!sel.length) return toast("Select at least one family");
+    const x=sel[0], ar=state.lang==="ar";
+    $("#waprev").innerHTML=`<div class="msg out">${ar?`عزيزي وليّ أمر ${x.kid}،\nنود تذكيركم بأن رسوم الفصل بقيمة ${aed(x.amt*1.05)} (شاملة الضريبة) مستحقة.\nادفع الآن بأمان: pay.instivera.ae/${x.kid.toLowerCase()}\nيمكنكم أيضًا اختيار الدفع على 3 أقساط.`:`Dear parent of ${x.kid},\nA gentle reminder that the term fee of ${aed(x.amt*1.05)} (incl. 5% VAT) is ${x.st==="Overdue"?`overdue by ${x.days} days`:"due on 15th"}.\n\nPay securely in 1 tap:\npay.instivera.ae/${x.kid.toLowerCase()}\n\nPrefer 3 instalments? Reply 2.`}</div>`;
+    setTimeout(()=>{if($("#waprev"))$("#waprev").innerHTML+=`<div class="msg in">${ar?"تم الدفع، شكرًا":"Paid now, thanks 👍"}</div><div class="msg out">${ar?"تم استلام الدفعة ✅ الإيصال الضريبي مرفق.":"Payment received ✅ Your VAT receipt is attached."}</div>`;x.st="Paid";x.sel=false;x.days=0;
+      setTimeout(()=>{if(state.view==="fees"&&$("#waprev")){const keep=$("#waprev").innerHTML;VIEWS.fees();$("#waprev").innerHTML=keep}},1200)},1600);
+    toast(`Reminders sent to ${sel.length} families on WhatsApp`);
+  };
+};
+
+VIEWS.attendance=()=>{
+  const s=state.inst==="school";
+  const classes = s?["6A","6B","7A","7B","8A","8B","9A","9B"]:["JEE Eve","JEE Morn","NEET Wknd","Gr10 Maths","IGCSE Phy","Gr12 Chem"];
+  const days=["Sun","Mon","Tue","Wed","Thu"].concat(["Sun","Mon","Tue","Wed","Thu"]);
+  const col=v=>v>=95?"#1a9e5c":v>=90?"#64b98a":v>=85?"#d98b06":"#d64545";
+  $("#view").innerHTML=`
+  <h1>Attendance & Parent Alerts</h1><p class="sub">Teachers mark attendance in 30 seconds on their phone. Parents of absent students get an alert straight away.</p>
+  <div class="grid g2" style="align-items:start">
+  <div class="card"><h2>Last two weeks · % present</h2>
+    <div class="heat" style="grid-template-columns:80px repeat(10,1fr)">
+      <div></div>${days.map(d=>`<div style="color:var(--muted)">${d}</div>`).join("")}
+      ${classes.map(c=>`<div style="color:var(--ink);font-weight:600;justify-content:start">${c}</div>`+days.map((d,k)=>{let v=rnd(86,99); if((c==="7B"||c==="NEET Wknd")&&k>5) v=rnd(78,86); return `<div style="background:${col(v)}">${v}</div>`}).join("")).join("")}
+    </div><p class="note">AI spotted ${s?"7B":"NEET Weekend"} dropping in week 2 and alerted the ${s?"class teacher":"batch mentor"}.</p></div>
+  <div class="card"><div class="row between"><h2>Mark attendance · ${s?"Grade 7B":"JEE Evening"}</h2><span class="pill p-teal">Period 1</span></div>
+    <table><tbody>${state.roll.map((r,i)=>`<tr><td>${r.name}</td><td style="text-align:end"><button class="btn ${r.p?"":"navy"}" data-r="${i}">${r.p?"Present":"Absent"}</button></td></tr>`).join("")}</tbody></table>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="submitRoll">Submit & notify parents</button></div></div>
+  </div>`;
+  document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{state.roll[b.dataset.r].p=!state.roll[b.dataset.r].p;VIEWS.attendance()});
+  $("#submitRoll").onclick=()=>{const a=state.roll.filter(r=>!r.p);toast(a.length?`Saved. ${a.length} parent(s) alerted on WhatsApp + app: ${a.map(x=>x.name).join(", ")}`:"Saved. Full attendance — no alerts needed")};
+};
+
+VIEWS.exams=()=>{
+  const s=state.inst==="school", subj = s?["English","Maths","Science","Arabic"]:["Physics","Chemistry","Maths","Mock total"];
+  const g=state.gradebook;
+  const grade=v=>v>=91?"A1":v>=81?"A2":v>=71?"B1":v>=61?"B2":v>=51?"C1":"C2";
+  $("#view").innerHTML=`
+  <div class="row between"><div><h1>Exams, Report Cards & AI Comments</h1><p class="sub">${s?"CBSE grading for Grade 7B, Term 1. Arabic marks are recorded too, as the UAE requires.":"Mock test 4 · JEE 2027 Evening batch"}</p></div>
+  <div class="row"><button class="btn" id="aiC">✦ Draft AI remarks</button><button class="btn pri" id="pub">Publish to parent app</button></div></div>
+  <div class="card"><table><thead><tr><th>Student</th>${subj.map(x=>`<th>${x}</th>`).join("")}<th>Avg</th><th>${s?"Grade":"Rank"}</th><th style="width:38%">Teacher remark</th></tr></thead><tbody>
+  ${g.map((r,i)=>{const av=Math.round(r.m.reduce((a,b)=>a+b)/4);return `<tr><td>${r.name}</td>${r.m.map(v=>`<td>${v}</td>`).join("")}<td><b>${av}</b></td><td>${s?grade(av):"#"+(g.slice().sort((a,b)=>b.m.reduce((x,y)=>x+y)-a.m.reduce((x,y)=>x+y)).indexOf(r)+1)}</td><td class="note">${r.c||"—"}</td></tr>`}).join("")}
+  </tbody></table><p class="note">Remarks are drafts — the teacher edits or approves each one before publishing.</p></div>`;
+  $("#aiC").onclick=()=>{g.forEach(r=>{const best=subj[r.m.indexOf(Math.max(...r.m))],weak=subj[r.m.indexOf(Math.min(...r.m))];r.c=`${r.name} shows real strength in ${best}${Math.max(...r.m)>90?", working at a distinction level":""}. ${weak} needs steadier practice — ${s?"short daily revision at home":"two extra problem sets a week"} will help. ${Math.min(...r.m)<60?"We'd like to meet parents to agree a plan.":"Keep up the good effort."}`});VIEWS.exams();toast("Remarks drafted for "+g.length+" students in 3 seconds")};
+  $("#pub").onclick=()=>toast("Published. Parents notified in English and Arabic.");
+};
+
+VIEWS.batches=()=>{
+  const b=[["JEE 2027 · Evening","Sun–Thu 5–7 pm","Mr. Rao",48,52],["JEE 2027 · Morning","Sun–Thu 7–9 am","Mr. Rao",31,40],["NEET 2027 · Weekend","Fri–Sat 9–1","Dr. Ahmed",44,50],["Grade 10 Maths","Mon/Wed 4–5:30","Ms. Thomas",26,30],["IGCSE Physics","Tue/Thu 4–5:30","Mr. Saleh",18,24]];
+  $("#view").innerHTML=`
+  <h1>Batches, Tests & Rank Lists</h1><p class="sub">Run every batch, test series and demo class from one place instead of Excel and WhatsApp groups.</p>
+  <div class="grid g2" style="align-items:start">
+  <div class="card"><h2>Batches</h2><table><thead><tr><th>Batch</th><th>Timing</th><th>Faculty</th><th>Seats</th></tr></thead><tbody>
+  ${b.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}/${x[4]} <span class="pill ${x[3]/x[4]>.9?"p-red":"p-green"}">${x[3]/x[4]>.9?"almost full":"open"}</span></td></tr>`).join("")}</tbody></table></div>
+  <div class="card"><h2>Demo class → enrolment (this month)</h2><div class="funnel">
+    <div style="width:100%">Enquiries <span>96</span></div><div style="width:82%;background:#1d4e89">Demo class booked <span>61</span></div><div style="width:64%;background:#0f7f8f">Attended <span>44</span></div><div style="width:46%;background:var(--teal)">Enrolled <span>18 (41%)</span></div></div>
+    <p class="note">Learners who missed their demo get an automatic WhatsApp rebooking link.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="row between"><h2>Mock Test 4 · JEE 2027 Evening · Top 8</h2><button class="btn pri" onclick="toast('Rank list and answer analysis sent to learners and parents')">Share rank list</button></div>
+  <table><thead><tr><th>Rank</th><th>Learner</th><th>Physics</th><th>Chemistry</th><th>Maths</th><th>Total /300</th><th>vs last test</th></tr></thead><tbody>
+  ${["Aarav","Meera","Kabir","Anaya","Rohan","Isha","Zayan","Riya"].map((n,i)=>{const t=284-i*rnd(6,11);return `<tr><td>#${i+1}</td><td>${n}</td><td>${rnd(80,99)}</td><td>${rnd(78,98)}</td><td>${rnd(80,99)}</td><td><b>${t}</b></td><td>${i%3?`<span class="up">▲ ${rnd(2,14)}</span>`:`<span class="down">▼ ${rnd(1,6)}</span>`}</td></tr>`}).join("")}</tbody></table></div>`;
+};
+
+VIEWS.timetable=()=>{
+  const s=state.inst==="school";
+  const days=["Mon","Tue","Wed","Thu","Fri"], periods=s?["P1","P2","P3","P4","P5","P6"]:["4:00","5:00","6:00","7:00"];
+  const subj=s?["English","Maths","Science","Arabic","Islamic / Moral","Social","Hindi","Computing","PE"]:["Physics","Chemistry","Maths","Biology","Doubt clinic"];
+  const cell=(p,d)=>{ if(!state.tt) return `<div style="color:#c0c7d3">—</div>`; const v=state.tt[p][d]; return `<div style="background:${v.c};border-color:${v.c}">${v.s}</div>`};
+  $("#view").innerHTML=`
+  <div class="row between"><div><h1>AI Timetable</h1><p class="sub">${s?"Grade 7B · rules: 4 Arabic periods a week, Islamic Studies for Muslim students (Moral Education for others), Friday ends at 11:30.":"JEE Evening batch · rules: no faculty clash, max 2 hours per subject per day, Friday off."}</p></div>
+  <button class="btn pri" id="gen">✦ Generate clash-free timetable</button></div>
+  <div class="card"><div class="tt"><div class="h"></div>${days.map(d=>`<div class="h">${d}</div>`).join("")}
+  ${periods.map((p,pi)=>`<div class="h">${p}</div>`+days.map((d,di)=>cell(pi,di)).join("")).join("")}</div>
+  <div class="row" style="margin-top:12px">${(s?["Arabic ×4 ✓","Islamic/Moral ×3 ✓","No teacher clash ✓","Friday short day ✓"]:["No faculty clash ✓","Max 2h/subject/day ✓","Friday off ✓"]).map(x=>`<span class="pill ${state.tt?"p-green":"p-gray"}">${x}</span>`).join("")}</div></div>`;
+  $("#gen").onclick=()=>{
+    const colors=["#e3f5f2","#e8eefc","#fdf3e1","#f1e8fb","#fdecec","#e6f6ee","#eef2f8","#fff7d6","#e9f7fb"];
+    state.tt=periods.map((p,pi)=>days.map((d,di)=>{ if(!s&&d==="Fri") return {s:"Off",c:"#f5f7fb"}; if(s&&d==="Fri"&&pi>3) return {s:"—",c:"#f5f7fb"}; const k=(pi*3+di*2+rnd(0,1))%subj.length; return {s:subj[k],c:colors[k%colors.length]}}));
+    VIEWS.timetable(); toast("Timetable generated in 2.1 seconds · 0 clashes");
+  };
+};
+
+VIEWS.parentapp=()=>{
+  const ar=state.lang==="ar", s=state.inst==="school";
+  $("#view").innerHTML=`
+  <h1>Parent App</h1><p class="sub">One app in Arabic and English. Switch the language at the top to see it in Arabic.</p>
+  <div class="row" style="gap:30px;align-items:flex-start">
+  <div class="phone app"><div class="top">${ar?"تطبيق أولياء الأمور":"Instivera Parent"}</div><div class="chat" style="gap:8px">
+    <div class="appcard"><b>${ar?"ديا · الصف السابع ب":"Diya · "+(s?"Grade 7B":"JEE 2027")}</b><div class="note">${ar?INST[state.inst].nameAr:I().name}</div></div>
+    <div class="appcard" style="border-inline-start:4px solid var(--red)"><b>${ar?"رسوم مستحقة":"Fee due"}</b><div>${aed(s?5460:2520)} ${ar?"شاملة الضريبة":"incl. VAT"} · ${ar?"15 ديسمبر":"15 Dec"}</div><button class="btn pri" style="margin-top:6px;width:100%" onclick="toast('Apple Pay sheet opens — payment in 1 tap')">${ar?"ادفع الآن":"Pay now"}</button></div>
+    <div class="appcard"><b>${ar?"الحضور":"Attendance"}</b><div>${ar?"96% هذا الشهر · غائب أمس":"96% this month · absent yesterday"}</div></div>
+    <div class="appcard"><b>${ar?"النتائج":"Results"}</b><div>${ar?"الرياضيات 92 · العلوم 88":(s?"Maths 92 · Science 88 · Arabic 81":"Mock 4: 271/300 · Rank #3")}</div></div>
+    ${s?`<div class="appcard"><b>${ar?"الحافلة 14":"Bus 14"}</b><div>${ar?"تصل خلال 7 دقائق":"Arriving in 7 min · Al Qusais 2"}</div></div>`:""}
+    <div class="appcard"><b>${ar?"إشعار":"Notice"}</b><div>${ar?"اجتماع أولياء الأمور الخميس 4 مساءً":"Parent–teacher meeting Thursday 4 pm"}</div></div>
+  </div></div>
+  <div class="card" style="max-width:420px"><h2>Why parents (and owners) like it</h2>
+  <div class="chk"><span class="box done">✓</span>Pay fees in one tap: card or Apple Pay, with VAT receipts</div>
+  <div class="chk"><span class="box done">✓</span>Absence and bus alerts as they happen</div>
+  <div class="chk"><span class="box done">✓</span>Fully bilingual, laid out right to left in Arabic</div>
+  <div class="chk"><span class="box done">✓</span>Replaces 5+ WhatsApp groups and paper circulars</div>
+  <div class="chk"><span class="box done">✓</span>Your school's own branding in the App Store and Play Store</div></div></div>`;
+};
+
+VIEWS.transport=()=>{
+  const r=[["Bus 14","Al Qusais 2 → School","Mr. Imran","On route · 7 min",42,"p-green"],["Bus 9","Muhaisnah 4 → School","Mr. Joseph","Arrived",38,"p-teal"],["Bus 21","Al Nahda 1 → School","Mr. Salim","Delayed 6 min",45,"p-amber"],["Bus 3","Mirdif → School","Mr. Raju","On route · 12 min",33,"p-green"]];
+  $("#view").innerHTML=`<h1>Transport & Live Bus Tracking</h1><p class="sub">Parents see the bus on the map; the school sees every route, driver and attendant log.</p>
+  <div class="card"><table><thead><tr><th>Bus</th><th>Route</th><th>Driver</th><th>Students</th><th>Status</th><th></th></tr></thead><tbody>
+  ${r.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td>${x[4]}</td><td><span class="pill ${x[5]}">${x[3]}</span></td><td><button class="btn" onclick="toast('Delay alert sent to ${x[4]} parents on ${x[0]}')">Notify parents</button></td></tr>`).join("")}</tbody></table>
+  <p class="note">Pickup and drop-off are logged per student; attendant checklists are stored for transport audits.</p></div>`;
+};
+
+VIEWS.compliance=()=>{
+  const packs=[["KHDA student census return","Termly"],["MoE / ESIS student data sync","Continuous"],["KHDA inspection evidence pack","On demand"],["Fee-increase justification report","Annual"],["CBSE APAAR / registration export","Annual"],["Emirati & Arabic-language staffing report","Annual"]];
+  const chk=[["Map Term 1 assessments to CBSE Global Curriculum structure",1],["Configure new competency-based report card",1],["Arabic & Islamic Studies marks inside the same report card",1],["Teacher training records uploaded",1],["Parent communication on curriculum change sent",1],["Student data audit (Emirates ID, passport) complete",1],["Fee heads reviewed against approved fee framework",1],["Timetable updated for new subject weights",1],["Data hosted in a UAE region (PDPL)",1],["Co-scholastic assessment rubrics finalised",0],["Board exam registration data verified",0],["Inspection evidence folders per standard",0]];
+  $("#view").innerHTML=`<h1>KHDA / ADEK / SPEA & CBSE Reports</h1><p class="sub">The reports regulators ask for, built from live data. No re-typing into spreadsheets.</p>
+  <div class="grid g2" style="align-items:start">
+  <div class="card"><h2>Report packs</h2><table><tbody>${packs.map((p,i)=>`<tr><td><b>${p[0]}</b><div class="note">${p[1]}</div></td><td style="text-align:end">${state.compliance[i]?`<span class="pill p-green">Ready · exported</span>`:`<button class="btn" data-p="${i}">Generate</button>`}</td></tr>`).join("")}</tbody></table>
+  <p class="note">Exact formats are configured per regulator during onboarding.</p></div>
+  <div class="card"><h2>CBSE Global Curriculum readiness · ${chk.filter(c=>c[1]).length}/${chk.length}</h2>${chk.map(c=>`<div class="chk"><span class="box ${c[1]?"done":""}">${c[1]?"✓":""}</span>${c[0]}</div>`).join("")}</div></div>`;
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{b.textContent="Generating…";setTimeout(()=>{state.compliance[b.dataset.p]=1;VIEWS.compliance();toast("Report generated from live data")},900)});
+};
+
+VIEWS.hr=()=>{
+  const s=state.inst==="school", n=I().staff, avg=s?9800:8200;
+  $("#view").innerHTML=`<h1>Staff, Payroll & WPS</h1><p class="sub">Leave, payroll and the WPS salary file in one run.</p>
+  <div class="grid g4">${kpi("Staff",n,"")}${kpi("On leave today",s?4:1,"")}${kpi("Monthly payroll",aed(n*avg),"")}${kpi("Next run","25 Dec","WPS file due")}</div>
+  <div class="card" style="margin-top:14px"><div class="row between"><h2>December payroll</h2><button class="btn pri" id="wps">Run payroll & export WPS SIF</button></div>
+  <table><thead><tr><th>Employee</th><th>Role</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Net</th></tr></thead><tbody>
+  ${[["Anita Varghese","Principal",22000],["Mohammed Saleh","Arabic teacher",9500],["Priya Nair","Maths teacher",8800],["Joseph D'Souza","Accountant",7600],["Imran Khan","Bus driver",3800]].map(x=>{const al=Math.round(x[2]*.35),de=rnd(0,600);return `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${aed(x[2])}</td><td>${aed(al)}</td><td>${aed(de)}</td><td><b>${aed(x[2]+al-de)}</b></td></tr>`}).join("")}</tbody></table></div>`;
+  $("#wps").onclick=()=>toast("Payroll done · WPS SIF file ready to upload to your bank");
+};
+
+VIEWS.lms=()=>{
+  const s=state.inst==="school";
+  $("#view").innerHTML=`<h1>Learning Resources & Homework</h1><p class="sub">One library by grade and subject. Homework goes out with due dates and is tracked as it comes in.</p>
+  <div class="card"><table><thead><tr><th>Resource</th><th>${s?"Grade":"Batch"}</th><th>Subject</th><th>Type</th><th>Submissions</th></tr></thead><tbody>
+  ${(s?[["Fractions practice set","Grade 5","Maths","Homework","41/44"],["Photosynthesis explainer","Grade 7","Science","Video",""],["Arabic reading — Unit 3","Grade 3","Arabic","Worksheet","38/40"],["Essay: My UAE","Grade 8","English","Homework","29/42"]]:[["Rotational motion DPP-12","JEE 2027","Physics","Problem set","44/48"],["Organic reactions map","NEET 2027","Chemistry","Notes",""],["Integration drill","JEE 2027","Maths","Problem set","39/48"]]).map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td><span class="pill p-teal">${x[3]}</span></td><td>${x[4]||"—"}</td></tr>`).join("")}</tbody></table></div>`;
+};
+
+/* ---------- PLAN BUILDER ---------- */
+VIEWS.plan=()=>{
+  const inst=state.inst, i=I(), en=state.enabled[inst];
+  const avail=MODS.filter(m=>m.for.includes(inst));
+  const paid=avail.filter(m=>!m.core);
+  const allOn=paid.every(m=>en.has(m.id));
+  const per=paid.filter(m=>en.has(m.id)).reduce((a,m)=>a+m.price,0);
+  const effPer = allOn? BUNDLE[inst] : per;
+  const yearly = Math.max(effPer*i.students, en.size>1?MINIMUM[inst]:0);
+  const ala = paid.reduce((a,m)=>a+m.price,0);
+  $("#view").innerHTML=`
+  <h1>${tr("buildPlan","Build your plan")}</h1><p class="sub">Start with the one problem that hurts most, or take the full ERP. Add modules any time; your data carries over.</p>
+  <div class="grid" style="grid-template-columns:1fr 320px;align-items:start">
+  <div>
+    <div class="row" style="margin-bottom:12px"><button class="btn navy" id="fullErp">Full ERP: everything (${BUNDLE[inst]} AED/${i.unit==="students"?"student":"learner"}/yr)</button><button class="btn" id="starter">Starter: Fees + Parent App</button><button class="btn" id="clear">Clear</button></div>
+    <div class="grid g2">${avail.map(m=>`<div class="mod ${en.has(m.id)?"on":""}">
+      <div class="row between"><b>${state.lang==="ar"?m.ar:m.en}</b>${m.core?`<span class="pill p-teal">Included</span>`:`<button class="switch ${en.has(m.id)?"on":""}" data-m="${m.id}" aria-label="toggle"></button>`}</div>
+      <div class="prob">Problem: ${m.prob}</div><div class="sol">${m.sol}</div>
+      ${m.core?"":`<div class="price">AED ${m.price} <span class="note">/ ${i.unit==="students"?"student":"learner"} / year</span></div>`}
+    </div>`).join("")}</div>
+  </div>
+  <div class="card summary">
+    <small class="note">${state.lang==="ar"?i.nameAr:i.name} · <input type="number" id="stu" value="${i.students}" style="width:80px"> ${i.unit}</small>
+    <div class="big" style="margin-top:10px">${aed(yearly)}<span class="note"> / year</span></div>
+    <div class="note">${aed(yearly/12)} per month equivalent · + 5% VAT</div>
+    <div class="note" style="margin-top:6px">${effPer} AED per ${i.unit==="students"?"student":"learner"} per year${allOn?` · <b class="up">bundle saves ${aed((ala-BUNDLE[inst])*i.students)}</b>`:""}</div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+    ${enabledMods().map(m=>`<div class="row between" style="padding:3px 0"><span>${m.en}</span><span class="note">${m.core?"incl.":(allOn?"bundle":"AED "+m.price)}</span></div>`).join("")}
+    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+    <div class="note">One-time onboarding: data migration, setup and training. From ${aed(inst==="school"?7500:2500)}.<br>Minimum ${aed(MINIMUM[inst])}/year. Indicative pricing for this demo.</div>
+    <button class="btn pri" style="width:100%;margin-top:12px" onclick="toast('Proposal PDF generated and shared on WhatsApp')">Send this proposal</button>
+    <button class="btn" style="width:100%;margin-top:8px" onclick="go('overview')">See it in action →</button>
+  </div></div>`;
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const id=b.dataset.m;en.has(id)?en.delete(id):en.add(id);renderShell();VIEWS.plan()});
+  $("#fullErp").onclick=()=>{avail.forEach(m=>en.add(m.id));renderShell();VIEWS.plan()};
+  $("#starter").onclick=()=>{en.clear();["overview","fees","parentapp"].forEach(x=>en.add(x));renderShell();VIEWS.plan()};
+  $("#clear").onclick=()=>{en.clear();en.add("overview");renderShell();VIEWS.plan()};
+  $("#stu").onchange=e=>{i.students=Math.max(1,+e.target.value||1);VIEWS.plan()};
+};
+
+/* ---------------- TOUR (demo script) ---------------- */
+const TOUR={
+  school:[
+    ["plan","Start with their pain, not features. Ask: what costs you the most time or money today? Then show they can buy just that module, or the full ERP."],
+    ["overview","The owner's view: seats filled, fees collected vs overdue, attendance, and AI alerts that tell them what to act on today."],
+    ["fees","Biggest money moment. Click 'Select overdue + high risk', then 'Send WhatsApp reminders'. Watch the parent pay by link and get a VAT receipt."],
+    ["admissions","Seats = revenue. Click 'Simulate a WhatsApp enquiry': the bot answers fees and books a visit, and the lead lands in the pipeline."],
+    ["attendance","Mark two students absent and submit. Parents are alerted instantly. The heatmap shows the AI catching a class that's slipping."],
+    ["exams","Click 'Draft AI remarks'. Report-card comments that took teachers days are drafted in seconds."],
+    ["compliance","KHDA returns and the CBSE Global Curriculum change (from April 2026). Generate a pack; show the readiness checklist."],
+    ["parentapp","Switch to العربية at the top: the parent app is fully bilingual, right to left. One app replaces five WhatsApp groups."],
+    ["plan","Close: build their plan live with their student count, then 'Send this proposal'. Offer the founding-school terms."]
+  ],
+  coaching:[
+    ["plan","Coaching centres rarely want a 'school ERP'. Lead with Admissions + Fees + Batches, priced per learner."],
+    ["overview","Owner view: learners, fees, demo-class conversion and AI alerts."],
+    ["admissions","Simulate a WhatsApp enquiry: the bot shares batch timings and fees and books a free demo class."],
+    ["batches","Batch capacity, the demo-class → enrolment funnel, and auto rank lists shared with parents after every mock test."],
+    ["fees","Term fees with VAT, instalments and WhatsApp pay-links. Show the late-pay risk column."],
+    ["exams","Mock-test marks become ranks and AI feedback per learner."],
+    ["plan","Close: build the plan live for their learner count and send the proposal."]
+  ]
+};
+function renderTour(){
+  const t=TOUR[state.inst]; if(state.tour>=t.length) state.tour=t.length-1;
+  const [v,txt]=t[state.tour];
+  $("#tourStep").textContent=`DEMO GUIDE · STEP ${state.tour+1} OF ${t.length}`;
+  $("#tourText").textContent=txt;
+}
+$("#tourNext").onclick=()=>{const t=TOUR[state.inst];if(state.tour<t.length-1){state.tour++;const v=t[state.tour][0];state.enabled[state.inst].add(v);go(v);renderTour()}};
+$("#tourPrev").onclick=()=>{if(state.tour>0){state.tour--;const v=TOUR[state.inst][state.tour][0];state.enabled[state.inst].add(v);go(v);renderTour()}};
+$("#tourMin").onclick=()=>{$("#tour").classList.toggle("min");$("#tourMin").textContent=$("#tour").classList.contains("min")?"+":"–"};
+
+/* ---------------- WIRING ---------------- */
+document.querySelectorAll("#instSwitch button").forEach(b=>b.onclick=()=>{state.inst=b.dataset.inst;state.tour=0;seed();go(TOUR[state.inst][0][0]);renderTour()});
+$("#langBtn").onclick=()=>{state.lang=state.lang==="ar"?"en":"ar";go(state.view)};
+$("#planBtn").onclick=()=>go("plan");
+go(TOUR.school[0][0]); renderTour();
+</script>
+</body>
+</html>
