@@ -1,0 +1,49 @@
+{
+  "palm-crest-dubai-x7k2": {
+    "sample": true,
+    "institution": "Palm Crest Indian School",
+    "type": "school",
+    "country": "AE",
+    "emirate": "Dubai",
+    "city": "Dubai",
+    "area": "Al Barsha",
+    "board": "CBSE",
+    "students": 1180,
+    "avgFee": 18000,
+    "contact": "Rekha Menon",
+    "greetName": "Mrs. Menon",
+    "areas": ["Al Barsha 1", "Al Sufouh", "Umm Suqeim", "Jumeirah Village"],
+    "created": "2026-12-06"
+  },
+  "najd-horizons-riyadh-q4m9": {
+    "sample": true,
+    "institution": "Najd Horizons International School",
+    "type": "school",
+    "country": "SA",
+    "city": "Riyadh",
+    "area": "Al Olaya",
+    "board": "Cambridge IGCSE",
+    "students": 860,
+    "avgFee": 32000,
+    "contact": "Faisal Al Harbi",
+    "greetName": "Dr. Al Harbi",
+    "areas": ["Al Olaya", "Al Malqa", "Al Nakheel", "Hittin"],
+    "created": "2026-12-06"
+  },
+  "sahyadri-valley-pune-p3t8": {
+    "sample": true,
+    "institution": "Sahyadri Valley Public School",
+    "type": "school",
+    "country": "IN",
+    "state": "Maharashtra",
+    "city": "Pune",
+    "area": "Baner",
+    "board": "CBSE",
+    "students": 2100,
+    "avgFee": 68000,
+    "contact": "Anil Deshpande",
+    "greetName": "Mr. Deshpande",
+    "areas": ["Baner", "Aundh", "Pashan", "Balewadi"],
+    "created": "2026-12-06"
+  }
+}
