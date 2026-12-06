@@ -117,13 +117,19 @@ th{color:var(--muted);font-weight:600;font-size:12px}
 .funnel div{height:34px;border-radius:8px;margin:6px auto;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px;font-weight:600;background:var(--navy2)}
 .note{font-size:12px;color:var(--muted)}
 input[type=number],select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.prep{background:linear-gradient(90deg,#fff8e1,#fdf3e1);border-bottom:1px solid #f0dfb0;padding:9px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
+.prep b{color:var(--navy)}
+.prep .spacer{flex:1}
+.prep .btn.wa{text-decoration:none;padding:6px 12px}
+.prep .samp{font-size:10px;font-weight:700;letter-spacing:.5px;background:var(--amber);color:#fff;padding:2px 6px;border-radius:5px}
+[hidden]{display:none!important}
 @media(max-width:900px){.layout{grid-template-columns:1fr}aside{display:none}.g4,.g3,.kanban{grid-template-columns:1fr 1fr}.tour{width:calc(100% - 32px)}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">INSTI<span>VERA</span></div>
-  <span class="tag" data-t="gulfEdition">Gulf Edition · Demo</span>
+  <span class="tag" id="editionTag" data-t="gulfEdition">Gulf Edition · Demo</span>
   <div class="spacer"></div>
   <div class="inst-switch" id="instSwitch">
     <button data-inst="school" class="on" data-t="school">School</button>
@@ -132,6 +138,7 @@ input[type=number],select{font:inherit;padding:6px 8px;border:1px solid var(--li
   <button class="hbtn ghost" id="langBtn">العربية</button>
   <button class="hbtn" id="planBtn" data-t="buildPlan">Build your plan</button>
 </header>
+<div class="prep" id="prep" hidden></div>
 
 <div class="layout">
   <aside>
@@ -151,8 +158,8 @@ input[type=number],select{font:inherit;padding:6px 8px;border:1px solid var(--li
 <script>
 /* ---------------- DATA ---------------- */
 const INST = {
-  school:{name:"Al Noor Indian School",nameAr:"مدرسة النور الهندية",city:"Al Qusais, Dubai",reg:"KHDA",curr:"CBSE · Global Curriculum ready",students:1450,capacity:1600,staff:96,avgFee:15000,unit:"students"},
-  coaching:{name:"Bright Minds Academy",nameAr:"أكاديمية برايت مايندز",city:"Al Nahda, Sharjah",reg:"Trade licence",curr:"JEE · NEET · CBSE Gr 9–12 · IGCSE tuition",students:320,capacity:400,staff:18,avgFee:6000,unit:"learners"}
+  school:{name:"Al Noor Indian School",nameAr:"مدرسة النور الهندية",city:"Al Qusais, Dubai",reg:"KHDA",curr:"CBSE · Global Curriculum ready",board:"CBSE",students:1450,capacity:1600,staff:96,avgFee:15000,unit:"students"},
+  coaching:{name:"Bright Minds Academy",nameAr:"أكاديمية برايت مايندز",city:"Al Nahda, Sharjah",reg:"Trade licence",curr:"JEE · NEET · CBSE Gr 9–12 · IGCSE tuition",board:"",students:320,capacity:400,staff:18,avgFee:6000,unit:"learners"}
 };
 const MODS = [
   {id:"overview",ic:"OV",en:"Owner Dashboard",ar:"لوحة المالك",for:["school","coaching"],price:0,core:true,
@@ -183,11 +190,100 @@ const MODS = [
 const BUNDLE = {school:50, coaching:40};
 const MINIMUM = {school:15000, coaching:6000};
 
+/* ---------------- COUNTRY / LOCALE ----------------
+   Every amount hard-coded in this file is in AED. money() converts it with LOC.fx.
+   Module prices, bundle and minimum use PRICES[LOC.code] when given, else AED x fx. */
+const GULF_SUBJ = ["English","Maths","Science","Arabic","Islamic Studies","Social","Computing","PE"];
+const LOCALES = {
+  AE:{code:"AE",country:"UAE",cur:"AED",fx:1,vat:5,tax:"VAT",feeTax:{school:0,coaching:5},
+      feeTaxNote:"School tuition is zero-rated for VAT in the UAE; 5% VAT applies to items such as uniforms, books and transport.",
+      reg:"MoE",payroll:"WPS",payrollFile:"WPS SIF file",payrollToast:"Payroll done · WPS SIF file ready to upload to your bank",
+      gateway:"card, Apple Pay and bank transfer through a UAE payment gateway",payTap:"card or Apple Pay",payHost:"pay.instivera.com",
+      week:["Mon","Tue","Wed","Thu","Fri"],weekText:"Mon–Fri",weekendText:"Sat–Sun",arabic:true,langs:"English and Arabic",
+      idDocs:"passport, Emirates ID, last report card",dataLaw:"UAE PDPL",transportNote:"RTA-ready attendant logs",
+      lang2:"Arabic",dateLoc:"en-GB",edition:"UAE Edition",wa:"447576232092",
+      tt:{text:"4 Arabic periods a week, Islamic Studies for Muslim students (Moral Education for others), Friday ends at 11:30.",chips:["Arabic ×4 ✓","Islamic/Moral ×3 ✓","No teacher clash ✓","Friday short day ✓"],short:true,
+          subj:["English","Maths","Science","Arabic","Islamic / Moral","Social","Hindi","Computing","PE"]}},
+  SA:{code:"SA",country:"Saudi Arabia",cur:"SAR",fx:1.02,vat:15,tax:"VAT",feeTax:{school:15,coaching:15},
+      feeTaxNote:"Private school fees carry 15% VAT; for Saudi citizens the state bears it.",
+      reg:"MoE",payroll:"Mudad / WPS",payrollFile:"Mudad (WPS) payroll file",payrollToast:"Payroll done · Mudad (WPS) file ready to upload",
+      gateway:"mada, card, Apple Pay and SADAD through a Saudi payment gateway",payTap:"mada or Apple Pay",payHost:"pay.instivera.com",
+      week:["Sun","Mon","Tue","Wed","Thu"],weekText:"Sun–Thu",weekendText:"Fri–Sat",arabic:true,langs:"English and Arabic",
+      idDocs:"passport, Iqama, last report card",dataLaw:"Saudi PDPL",transportNote:"attendant logs ready for transport audits",
+      lang2:"Arabic",dateLoc:"en-GB",edition:"Saudi Edition",wa:"447576232092",
+      tt:{text:"Arabic and Islamic Studies periods per ministry plan, no teacher clash, Sun–Thu week.",chips:["Arabic ✓","Islamic Studies ✓","No teacher clash ✓"],short:false,subj:GULF_SUBJ}},
+  QA:{code:"QA",country:"Qatar",cur:"QAR",fx:0.99,vat:0,tax:"VAT",feeTax:{school:0,coaching:0},feeTaxNote:"",
+      reg:"MOEHE",payroll:"WPS",payrollFile:"WPS SIF file",payrollToast:"Payroll done · WPS SIF file ready to upload to your bank",
+      gateway:"card, Apple Pay and bank transfer through a Qatari payment gateway",payTap:"card or Apple Pay",payHost:"pay.instivera.com",
+      week:["Sun","Mon","Tue","Wed","Thu"],weekText:"Sun–Thu",weekendText:"Fri–Sat",arabic:true,langs:"English and Arabic",
+      idDocs:"passport, QID, last report card",dataLaw:"Qatar PDPPL",transportNote:"attendant logs ready for transport audits",
+      lang2:"Arabic",dateLoc:"en-GB",edition:"Qatar Edition",wa:"447576232092",
+      tt:{text:"Arabic and Islamic Studies periods per ministry plan, no teacher clash, Sun–Thu week.",chips:["Arabic ✓","Islamic Studies ✓","No teacher clash ✓"],short:false,subj:GULF_SUBJ}},
+  OM:{code:"OM",country:"Oman",cur:"OMR",fx:0.1047,vat:5,tax:"VAT",feeTax:{school:0,coaching:0},
+      feeTaxNote:"Education services are VAT-exempt in Oman; 5% applies to taxable items such as uniforms.",
+      reg:"MoE",payroll:"WPS",payrollFile:"WPS salary file",payrollToast:"Payroll done · WPS salary file ready to upload to your bank",
+      gateway:"card and bank transfer through an Omani payment gateway",payTap:"card or Apple Pay",payHost:"pay.instivera.com",
+      week:["Sun","Mon","Tue","Wed","Thu"],weekText:"Sun–Thu",weekendText:"Fri–Sat",arabic:true,langs:"English and Arabic",
+      idDocs:"passport, resident card, last report card",dataLaw:"Oman PDPL",transportNote:"attendant logs ready for transport audits",
+      lang2:"Arabic",dateLoc:"en-GB",edition:"Oman Edition",wa:"447576232092",
+      tt:{text:"Arabic and Islamic Studies periods per ministry plan, no teacher clash, Sun–Thu week.",chips:["Arabic ✓","Islamic Studies ✓","No teacher clash ✓"],short:false,subj:GULF_SUBJ}},
+  BH:{code:"BH",country:"Bahrain",cur:"BHD",fx:0.1026,vat:10,tax:"VAT",feeTax:{school:0,coaching:10},
+      feeTaxNote:"School education is zero-rated for VAT in Bahrain; 10% applies to items such as uniforms and transport.",
+      reg:"MoE",payroll:"WPS",payrollFile:"WPS salary file",payrollToast:"Payroll done · WPS salary file ready to upload to your bank",
+      gateway:"BenefitPay, card and bank transfer through a Bahraini payment gateway",payTap:"BenefitPay or card",payHost:"pay.instivera.com",
+      week:["Sun","Mon","Tue","Wed","Thu"],weekText:"Sun–Thu",weekendText:"Fri–Sat",arabic:true,langs:"English and Arabic",
+      idDocs:"passport, CPR, last report card",dataLaw:"Bahrain PDPL",transportNote:"attendant logs ready for transport audits",
+      lang2:"Arabic",dateLoc:"en-GB",edition:"Bahrain Edition",wa:"447576232092",
+      tt:{text:"Arabic and Islamic Studies periods per ministry plan, no teacher clash, Sun–Thu week.",chips:["Arabic ✓","Islamic Studies ✓","No teacher clash ✓"],short:false,subj:GULF_SUBJ}},
+  KW:{code:"KW",country:"Kuwait",cur:"KWD",fx:0.0835,vat:0,tax:"VAT",feeTax:{school:0,coaching:0},feeTaxNote:"",
+      reg:"MoE",payroll:"salary transfer",payrollFile:"bank salary transfer file",payrollToast:"Payroll done · salary transfer file ready to upload to your bank",
+      gateway:"KNET, card and bank transfer through a Kuwaiti payment gateway",payTap:"KNET or Apple Pay",payHost:"pay.instivera.com",
+      week:["Sun","Mon","Tue","Wed","Thu"],weekText:"Sun–Thu",weekendText:"Fri–Sat",arabic:true,langs:"English and Arabic",
+      idDocs:"passport, Civil ID, last report card",dataLaw:"in-region hosting",transportNote:"attendant logs ready for transport audits",
+      lang2:"Arabic",dateLoc:"en-GB",edition:"Kuwait Edition",wa:"447576232092",
+      tt:{text:"Arabic and Islamic Studies periods per ministry plan, no teacher clash, Sun–Thu week.",chips:["Arabic ✓","Islamic Studies ✓","No teacher clash ✓"],short:false,subj:GULF_SUBJ}},
+  IN:{code:"IN",country:"India",cur:"INR",sym:"₹",fx:5,vat:18,tax:"GST",feeTax:{school:0,coaching:18},
+      feeTaxNote:"School tuition is GST-exempt; coaching fees carry 18% GST.",
+      reg:"UDISE+",payroll:"PF / ESI",payrollFile:"PF ECR and ESI return",payrollToast:"Payroll done · PF ECR and ESI challan files ready to upload",
+      gateway:"UPI, cards and netbanking through an Indian payment gateway",payTap:"UPI",payHost:"pay.instivera.com",
+      week:["Mon","Tue","Wed","Thu","Fri","Sat"],weekText:"Mon–Sat",weekendText:"Sat–Sun",arabic:false,langs:"English",
+      idDocs:"birth certificate, Aadhaar, transfer certificate",dataLaw:"DPDP Act",transportNote:"GPS logs and attendant checklists",
+      lang2:"Hindi",dateLoc:"en-IN",edition:"India Edition",wa:"918637859578",
+      tt:{text:"Hindi / regional-language periods, no teacher clash, Saturday half day.",chips:["Hindi ×5 ✓","No teacher clash ✓","Saturday half day ✓"],short:true,
+          subj:["English","Maths","Science","Hindi","Social Science","Sanskrit / Marathi","Computing","PE","Art"]}}
+};
+/* India has its own price list (INR per student per year). Indicative, to be confirmed with ReTechPrime. */
+const PRICES = {
+  IN:{mods:{admissions:120,fees:150,attendance:70,exams:100,batches:120,timetable:50,parentapp:70,transport:70,compliance:100,hr:70,lms:60},
+      bundle:{school:600,coaching:480},minimum:{school:60000,coaching:25000},onboard:{school:40000,coaching:15000}}
+};
+let LOC = LOCALES.AE;
+let DEMO = null;           // the demos.json entry when a personalised link is open
+const DEFAULT_GREET = {school:"Mr. Varghese",coaching:"Ms. Fernandes"};
+const nf = (n,dp)=> n.toLocaleString(LOC.code==="IN"?"en-IN":"en-US",{maximumFractionDigits:dp||0,minimumFractionDigits:0});
+const curFmt = (n,dp)=> (LOC.sym||LOC.cur+" ")+nf(Math.round(n*Math.pow(10,dp||0))/Math.pow(10,dp||0),dp);   // local amount
+const money = n=> curFmt(n*LOC.fx);                                                        // AED amount, shown in local currency
+const roundLocal = v=> LOC.fx>=0.5 ? Math.round(v) : Math.round(v*20)/20;
+const priceOf = m=> m.core?0 : (PRICES[LOC.code]? PRICES[LOC.code].mods[m.id] : roundLocal(m.price*LOC.fx));
+const bundleOf = t=> PRICES[LOC.code]? PRICES[LOC.code].bundle[t] : roundLocal(BUNDLE[t]*LOC.fx);
+const minimumOf = t=> PRICES[LOC.code]? PRICES[LOC.code].minimum[t] : Math.round(MINIMUM[t]*LOC.fx/100)*100;
+const onboardOf = t=> PRICES[LOC.code]? PRICES[LOC.code].onboard[t] : Math.round((t==="school"?7500:2500)*LOC.fx/100)*100;
+const feeTax = ()=> LOC.feeTax[state.inst]||0;
+const isGulfReg = r=> /^(KHDA|ADEK|SPEA)$/.test(r);
+function regFor(code, place){
+  if(code!=="AE") return LOCALES[code].reg;
+  const p=(place||"").toLowerCase();
+  if(/dubai/.test(p)) return "KHDA";
+  if(/abu ?dhabi|al ?ain|al ?dhafra/.test(p)) return "ADEK";
+  if(/sharjah/.test(p)) return "SPEA";
+  return "MoE";
+}
+
 const AR = {
   gulfEdition:"إصدار الخليج · عرض تجريبي",school:"مدرسة",coaching:"مركز تدريس",buildPlan:"صمّم خطتك",back:"رجوع",next:"التالي",
   modulesOn:"الوحدات المفعّلة",notInPlan:"غير مشمولة في الخطة",planPricing:"الخطة والأسعار",
   students:"الطلاب",seats:"المقاعد المشغولة",feesColl:"الرسوم المحصلة هذا الفصل",overdue:"المتأخرات",attToday:"الحضور اليوم",enquiries:"استفسارات هذا الشهر",
-  aiAlerts:"تنبيهات الذكاء الاصطناعي",feeTrend:"تحصيل الرسوم شهريًا (ألف درهم)",welcome:"صباح الخير",
+  aiAlerts:"تنبيهات الذكاء الاصطناعي",feeTrend:"تحصيل الرسوم شهريًا (بالآلاف)",welcome:"صباح الخير",
 };
 const tr = (k,en)=> state.lang==="ar" && AR[k] ? AR[k] : en;
 
@@ -199,7 +295,6 @@ const state = {
   kanban:null, invoices:null, gradebook:null, tt:null, compliance:{}, roll:null, chat:null
 };
 const I = ()=>INST[state.inst];
-const aed = n=> "AED "+Math.round(n).toLocaleString("en-US");
 const $ = s=>document.querySelector(s);
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2400)}
 const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
@@ -227,19 +322,128 @@ function seed(){
 }
 seed();
 
+
+/* ---------------- LOCALISED TEXT HELPERS ---------------- */
+const boardShort = ()=> I().board || "";
+const isCBSE = ()=> /cbse/i.test(boardShort());
+function modName(id){
+  const m=MODS.find(x=>x.id===id), i=I();
+  if(id==="fees") return `Fees, ${LOC.tax} & WhatsApp Reminders`;
+  if(id==="hr") return `Staff, Payroll & ${LOC.payroll}`;
+  if(id==="parentapp") return LOC.arabic? m.en : "Parent App";
+  if(id==="compliance"){
+    if(!DEMO) return m.en;
+    if(LOC.code==="IN") return `UDISE+${boardShort()?" & "+boardShort():""} Reports`;
+    return `${i.reg}${boardShort()?" & "+boardShort():""} Reports`;
+  }
+  return m.en;
+}
+function modSol(m){
+  if(m.id==="fees") return `${LOC.cur} invoices${LOC.vat?` with ${LOC.tax} rules built in`:""}, instalments, pay-by-link on WhatsApp, late-payment risk scoring.`;
+  if(m.id==="timetable") return `Generates a clash-free timetable in seconds with local rules (${LOC.tt.chips.map(c=>c.replace(/ ✓$/,"")).join(", ")}).`;
+  if(m.id==="transport") return `Routes, live tracking, pickup alerts, ${LOC.transportNote}.`;
+  if(m.id==="hr") return `Staff records, leave, payroll run and ${LOC.payrollFile} export.`;
+  if(m.id==="compliance" && LOC.code==="IN") return "UDISE+, board and state returns built from live data, with a readiness checklist.";
+  return m.sol;
+}
+function greeting(){
+  if(state.lang==="ar") return `مرحبًا${greetName()?"، "+greetName():""}`;
+  const h=new Date().getHours(), g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+  return greetName()? `${g}, ${greetName()}` : `${g}, ${I().name} team`;
+}
+const greetName = ()=> DEMO ? (DEMO.greetName||DEMO.contact||"") : DEFAULT_GREET[state.inst];
+function routes(){
+  if(DEMO && Array.isArray(DEMO.areas) && DEMO.areas.length>=4) return DEMO.areas.slice(0,4);
+  if(DEMO) return ["North zone","East zone","South zone","West zone"];
+  return ["Al Qusais 2","Muhaisnah 4","Al Nahda 1","Mirdif"];
+}
+const waLink = t=> `https://wa.me/${LOC.wa}?text=${encodeURIComponent(t)}`;
+function compliancePack(){
+  const i=I(), reg=i.reg, b=boardShort();
+  if(LOC.code==="IN"){
+    return {title:"UDISE+ & board readiness",
+      packs:[["UDISE+ annual school data return","Annual"],[isCBSE()?"CBSE OASIS / affiliation data update":(b||"Board")+" registration export","Annual"],["APAAR ID export","Continuous"],["RTE 25% seats report","Annual"],["Fee regulation committee report","Annual"],["Staff PF / ESI compliance summary","Monthly"]],
+      chk:[["UDISE+ student profiles complete (PEN generated)",1],["APAAR IDs created for all students",1],["Teacher data updated in UDISE+",1],["Competency-based report card configured (NEP 2020)",1],["Fee heads reviewed against state fee rules",1],["RTE admissions documented",1],["Board registration data verified",1],["Timetable meets board instructional hours",1],["Data stored in India ("+LOC.dataLaw+")",1],["Co-scholastic assessment rubrics finalised",0],["Transfer certificates digitised",0],["Inspection evidence folders ready",0]]};
+  }
+  const boardPack = isCBSE()? (LOC.code==="AE"&&!DEMO?"CBSE APAAR / registration export":"CBSE registration export") : b? b+" exam entries export" : "Board exam entries export";
+  let packs;
+  if(LOC.code==="AE") packs=[[`${reg} student census return`,"Termly"],["MoE / ESIS student data sync","Continuous"],[`${reg} inspection evidence pack`,"On demand"],["Fee-increase justification report","Annual"],[boardPack,"Annual"],["Emirati & Arabic-language staffing report","Annual"]];
+  else if(LOC.code==="SA") packs=[["MoE Noor student data sync","Continuous"],["Fee approval request pack","Annual"],["Inspection evidence pack","On demand"],["Saudization (Nitaqat) staffing report","Quarterly"],[boardPack,"Annual"]];
+  else packs=[[`${reg} student data return`,"Termly"],["Fee approval request pack","Annual"],[`${reg} inspection evidence pack`,"On demand"],["Staff licensing & nationality report","Annual"],[boardPack,"Annual"]];
+  if(isCBSE()) return {title:"CBSE Global Curriculum readiness", packs,
+    chk:[["Map Term 1 assessments to CBSE Global Curriculum structure",1],["Configure new competency-based report card",1],["Arabic & Islamic Studies marks inside the same report card",1],["Teacher training records uploaded",1],["Parent communication on curriculum change sent",1],["Student data audit ("+LOC.idDocs.split(", ").slice(0,2).reverse().join(", ")+") complete",1],["Fee heads reviewed against approved fee framework",1],["Timetable updated for new subject weights",1],["Data hosted in-region ("+LOC.dataLaw+")",1],["Co-scholastic assessment rubrics finalised",0],["Board exam registration data verified",0],["Inspection evidence folders per standard",0]]};
+  return {title:`${reg} inspection readiness`, packs,
+    chk:[["Student records complete ("+LOC.idDocs.split(", ").slice(0,2).join(", ")+")",1],["Fee heads reviewed against approved fee framework",1],["Arabic & Islamic Studies marks inside the report card",1],["Teacher licensing records uploaded",1],["Parent communication log in place",1],["Timetable meets ministry teaching minutes",1],["Data hosted in-region ("+LOC.dataLaw+")",1],["Assessment policy published to parents",1],["Safeguarding training records complete",1],["Inspection evidence folders per standard",0],["Board exam entries verified",0],["Self-evaluation form drafted",0]]};
+}
+
+/* ---------------- PERSONALISED DEMO (?s=<slug> or /d/<slug>) ---------------- */
+function getSlug(){
+  const q=new URLSearchParams(location.search).get("s");
+  const m=location.pathname.match(/\/d\/([^\/?#]+)/);
+  const raw=(q||(m&&decodeURIComponent(m[1]))||"").toLowerCase().trim();
+  return /^[a-z0-9][a-z0-9-]{0,80}$/.test(raw)? raw : "";
+}
+async function loadDemo(slug){
+  const url = location.protocol.startsWith("http") ? "/demos.json" : "demos.json";
+  const ctl = new AbortController(), t=setTimeout(()=>ctl.abort(),5000);
+  try{
+    const r = await fetch(url,{cache:"no-cache",signal:ctl.signal});
+    if(!r.ok) return null;
+    const all = await r.json();
+    return all && Object.prototype.hasOwnProperty.call(all,slug) && typeof all[slug]==="object" ? all[slug] : null;
+  } finally { clearTimeout(t) }
+}
+const clean = v=> (v==null?"":String(v)).replace(/[<>`$\\]/g,"").trim().slice(0,120);
+const num = (v,lo,hi)=>{const n=Math.round(+v); return isFinite(n)&&n>=lo&&n<=hi? n : null};
+function applyDemo(raw){
+  const d={}; for(const k of ["institution","institutionAr","type","country","emirate","state","city","area","board","regulator","contact","greetName","curriculum"]) d[k]=clean(raw[k]);
+  if(!d.institution) throw new Error("demo entry has no institution");
+  d.areas = Array.isArray(raw.areas)? raw.areas.map(clean).filter(Boolean) : null;
+  d.sample = raw.sample===true;
+  const L = LOCALES[(d.country||"AE").toUpperCase()]; if(!L) throw new Error("unknown country "+d.country);
+  const type = d.type==="coaching"?"coaching":"school";
+  const base = INST[type];
+  const students = num(raw.students,1,200000) || base.students;
+  const place = [d.area, d.city, L.code==="AE"?(d.emirate&&d.emirate!==d.city?d.emirate:""):(L.code==="IN"?d.state:"")].filter(Boolean).filter((x,ix,a)=>a.indexOf(x)===ix).join(", ");
+  const inst = {...base,
+    name:d.institution, nameAr:d.institutionAr||d.institution,
+    city: place || L.country,
+    reg: d.regulator || regFor(L.code, d.emirate||d.city),
+    board: d.board,
+    curr: d.curriculum || d.board || (type==="coaching"?"Coaching centre":"School"),
+    students, capacity: num(raw.capacity,1,250000) || Math.ceil(students*1.1/10)*10,
+    staff: num(raw.staff,1,20000) || Math.max(6,Math.round(students/(type==="school"?15:18))),
+    avgFee: num(raw.avgFee,1,1e8)? num(raw.avgFee,1,1e8)/L.fx : base.avgFee   // demos.json fee is in local currency
+  };
+  // commit only after everything above succeeded
+  LOC=L; DEMO=d; INST[type]=inst; state.inst=type;
+}
+function renderDemoChrome(){
+  const i=I();
+  if(!DEMO) return;
+  $("#editionTag").dataset.t = LOC.code==="AE"?"gulfEdition":"x";
+  $("#editionTag").textContent = `${LOC.edition} · Demo`; $("#editionTag")._en = `${LOC.edition} · Demo`;
+  $("#instSwitch").hidden = true;
+  document.title = `${i.name} on Instivera · Personalised demo`;
+  const m=document.createElement("meta"); m.name="robots"; m.content="noindex, nofollow"; document.head.appendChild(m);
+  const p=$("#prep"); p.hidden=false;
+  p.innerHTML = `${DEMO.sample?`<span class="samp">SAMPLE</span>`:""}<span>Prepared for <b>${i.name}</b>${i.city?", "+i.city:""}</span><span class="note">by Aryadev Chatterjee · Codzo × Instivera</span><span class="spacer"></span>
+    <a class="btn wa" target="_blank" rel="noopener" href="${waLink(`Hi Aryadev, I've opened the Instivera demo for ${i.name}. Can we do a 10-minute walkthrough?`)}">Book a 10-min walkthrough on WhatsApp</a>`;
+}
+
 /* ---------------- RENDER SHELL ---------------- */
 function enabledMods(){return MODS.filter(m=>m.for.includes(state.inst) && state.enabled[state.inst].has(m.id))}
 function renderShell(){
   document.documentElement.lang = state.lang; document.documentElement.dir = state.lang==="ar"?"rtl":"ltr";
-  $("#langBtn").textContent = state.lang==="ar"?"English":"العربية";
+  $("#langBtn").textContent = state.lang==="ar"?"English":"العربية"; $("#langBtn").hidden = !LOC.arabic;
   document.querySelectorAll("[data-t]").forEach(e=>{const k=e.dataset.t; if(!e._en) e._en=e.textContent; e.textContent = tr(k,e._en)});
   document.querySelectorAll("#instSwitch button").forEach(b=>b.classList.toggle("on",b.dataset.inst===state.inst));
   const i=I();
-  $("#instCard").innerHTML=`<b>${state.lang==="ar"?i.nameAr:i.name}</b><small>${i.city} · ${i.reg}</small><br><small>${i.curr}</small>`;
+  $("#instCard").innerHTML=`<b>${state.lang==="ar"?i.nameAr:i.name}</b><small>${i.city} · ${i.reg}</small><br><small>${i.curr}</small>${DEMO?`<br><small>${nf(i.students)} ${i.unit}</small>`:""}`;
   let h=`<div class="sec">${tr("modulesOn","Modules in your plan")}</div>`;
-  enabledMods().forEach(m=>h+=`<a data-v="${m.id}" class="${state.view===m.id?"on":""}"><span class="ic">${m.ic}</span>${state.lang==="ar"?m.ar:m.en}</a>`);
+  enabledMods().forEach(m=>h+=`<a data-v="${m.id}" class="${state.view===m.id?"on":""}"><span class="ic">${m.ic}</span>${state.lang==="ar"?m.ar:modName(m.id)}</a>`);
   const off = MODS.filter(m=>m.for.includes(state.inst)&&!state.enabled[state.inst].has(m.id));
-  if(off.length){h+=`<div class="sec">${tr("notInPlan","Not in plan")}</div>`;off.forEach(m=>h+=`<a data-v="plan" class="locked"><span class="ic">${m.ic}</span>${state.lang==="ar"?m.ar:m.en}</a>`)}
+  if(off.length){h+=`<div class="sec">${tr("notInPlan","Not in plan")}</div>`;off.forEach(m=>h+=`<a data-v="plan" class="locked"><span class="ic">${m.ic}</span>${state.lang==="ar"?m.ar:modName(m.id)}</a>`)}
   h+=`<div class="sec"></div><a data-v="plan" class="${state.view==="plan"?"on":""}"><span class="ic">₳</span>${tr("planPricing","Plan & pricing")}</a>`;
   $("#nav").innerHTML=h;
   $("#nav").querySelectorAll("a").forEach(a=>a.onclick=()=>go(a.dataset.v));
@@ -254,33 +458,37 @@ const VIEWS={};
 
 VIEWS.overview=()=>{
   const i=I(), s=state.inst==="school";
-  const collected = i.students*i.avgFee*0.38, overdue = state.invoices.filter(x=>x.st==="Overdue").reduce((a,b)=>a+b.amt,0)*(s?38:12);
-  const months = s?["Sep","Oct","Nov","Dec","Jan","Feb"]:["Jun","Jul","Aug","Sep","Oct","Nov"];
-  const vals = s?[1820,1240,980,640,1710,1100]:[310,260,280,240,300,190];
-  const tgt  = s?[1900,1300,1100,900,1800,1300]:[330,300,300,280,320,300];
+  const k = i.students*i.avgFee/(s?1450*15000:320*6000)*LOC.fx;   // scale sample numbers to this institution
+  const sc = (n,base)=> Math.max(1,Math.round(n*i.students/(s?1450:320)));
+  const collected = i.students*i.avgFee*0.38, overdue = state.invoices.filter(x=>x.st==="Overdue").reduce((a,b)=>a+b.amt,0)*(s?38:12)*i.students*i.avgFee/(s?1450*15000:320*6000);
+  const months = s?(LOC.code==="IN"?["Apr","May","Jun","Jul","Aug","Sep"]:["Sep","Oct","Nov","Dec","Jan","Feb"]):["Jun","Jul","Aug","Sep","Oct","Nov"];
+  const r1 = v=> k<0.2? Math.round(v*k*10)/10 : Math.round(v*k);
+  const vals = (s?[1820,1240,980,640,1710,1100]:[310,260,280,240,300,190]).map(r1);
+  const tgt  = (s?[1900,1300,1100,900,1800,1300]:[330,300,300,280,320,300]).map(r1);
+  const comp = compliancePack();
   const mx=Math.max(...tgt);
   $("#view").innerHTML=`
-  <h1>${tr("welcome","Good morning")}, ${s?"Mr. Varghese":"Ms. Fernandes"}</h1>
-  <p class="sub">${state.lang==="ar"?i.nameAr:i.name} · ${new Date().toLocaleDateString(state.lang==="ar"?"ar-AE":"en-GB",{weekday:"long",day:"numeric",month:"long"})}</p>
+  <h1>${greeting()}</h1>
+  <p class="sub">${state.lang==="ar"?i.nameAr:i.name} · ${new Date().toLocaleDateString(state.lang==="ar"?"ar-AE":LOC.dateLoc,{weekday:"long",day:"numeric",month:"long"})}</p>
   <div class="grid g4">
     ${kpi(tr("students","Students enrolled"),i.students.toLocaleString(),`<span class="up">▲ ${s?"6.2%":"14%"} vs last year</span>`)}
     ${kpi(tr("seats","Seats filled"),Math.round(i.students/i.capacity*100)+"%",`${i.capacity-i.students} seats open`)}
-    ${kpi(tr("feesColl","Fees collected this term"),aed(collected),`<span class="up">▲ 11 days faster than last term</span>`)}
-    ${kpi(tr("overdue","Overdue"),aed(overdue),`<span class="down">${s?"148":"23"} families</span>`)}
-    ${kpi(tr("attToday","Attendance today"),s?"94.1%":"89.4%",`${s?"86":"34"} absences · parents alerted`)}
-    ${kpi(tr("enquiries","Enquiries this month"),s?"212":"96",`<span class="up">38 from WhatsApp bot</span>`)}
+    ${kpi(tr("feesColl","Fees collected this term"),money(collected),`<span class="up">▲ 11 days faster than last term</span>`)}
+    ${kpi(tr("overdue","Overdue"),money(overdue),`<span class="down">${sc(s?148:23)} families</span>`)}
+    ${kpi(tr("attToday","Attendance today"),s?"94.1%":"89.4%",`${sc(s?86:34)} absences · parents alerted`)}
+    ${kpi(tr("enquiries","Enquiries this month"),sc(s?212:96),`<span class="up">${sc(38)} from WhatsApp bot</span>`)}
     ${kpi("Staff",i.staff,`Payroll run due in 6 days`)}
     ${kpi("Report cards",s?"Term 1 ready":"Mock test 4 ranked",`AI remarks drafted`)}
   </div>
   <div class="grid g2" style="margin-top:14px">
-    <div class="card"><h2>${tr("feeTrend","Fee collection by month (AED '000)")}</h2>
+    <div class="card"><h2>${tr("feeTrend",`Fee collection by month (${LOC.cur} '000)`)}</h2>
       <div class="bars">${vals.map((v,k)=>`<div class="b"><small>${v}</small><i style="height:${v/mx*100}%"></i><small>${months[k]}</small></div>`).join("")}</div>
-      <p class="note">Teal = collected. Target for the year: ${aed(i.students*i.avgFee)}.</p></div>
+      <p class="note">Teal = collected. Target for the year: ${money(i.students*i.avgFee)}.</p></div>
     <div class="card"><h2>${tr("aiAlerts","AI alerts")}</h2>
-      ${alertRow("red",`${s?"23":"7"} families likely to pay late this month`,`Based on payment history. <a href="#" data-go="fees">Send WhatsApp reminders →</a>`)}
+      ${alertRow("red",`${sc(s?23:7)} families likely to pay late this month`,`Based on payment history. <a href="#" data-go="fees">Send WhatsApp reminders →</a>`)}
       ${alertRow("amber",`${s?"Grade 7B attendance down 9% in 2 weeks":"NEET weekend batch: 5 learners missed 3 tests"}`,`<a href="#" data-go="attendance">View heatmap →</a>`)}
-      ${alertRow("amber",`${s?"17":"9"} enquiries unanswered for over 24 hours`,`<a href="#" data-go="admissions">Open pipeline →</a>`)}
-      ${alertRow("green",s?"CBSE Global Curriculum: 9 of 12 readiness items done":"Demo-class conversion up to 41% this month",s?`<a href="#" data-go="compliance">See checklist →</a>`:`<a href="#" data-go="batches">See funnel →</a>`)}
+      ${alertRow("amber",`${sc(s?17:9)} enquiries unanswered for over 24 hours`,`<a href="#" data-go="admissions">Open pipeline →</a>`)}
+      ${alertRow("green",s?`${comp.title}: ${comp.chk.filter(c=>c[1]).length} of ${comp.chk.length} items done`:"Demo-class conversion up to 41% this month",s?`<a href="#" data-go="compliance">See checklist →</a>`:`<a href="#" data-go="batches">See funnel →</a>`)}
     </div>
   </div>`;
   bindGo();
@@ -297,7 +505,7 @@ VIEWS.admissions=()=>{
   <div class="grid" style="grid-template-columns:1fr 300px;align-items:start">
     <div class="kanban">${cols.map(c=>`<div class="col"><h4>${c}<span class="pill p-gray">${state.kanban[c].length}</span></h4>${state.kanban[c].map((k,ix)=>`<div class="kc ${k[3]?"new":""}"><b>${k[0]}</b>${k[1]}<div class="src">via ${k[2]}</div>${c!=="Enrolled"?`<button class="btn" style="margin-top:6px;padding:3px 8px;font-size:11px" data-mv="${c}|${ix}">Move →</button>`:""}</div>`).join("")}</div>`).join("")}</div>
     <div><div class="phone"><div class="top">Instivera Admissions Bot · WhatsApp</div><div class="chat" id="chat"></div></div>
-    <p class="note">The bot answers fees, seats and visit slots 24/7 in English or Arabic, then drops the lead into the pipeline.</p></div>
+    <p class="note">The bot answers fees, seats and visit slots 24/7 in ${LOC.arabic?"English or Arabic":"English"}, then drops the lead into the pipeline.</p></div>
   </div>`;
   renderChat();
   document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const [c,ix]=b.dataset.mv.split("|");const nxt=cols[cols.indexOf(c)+1];const item=state.kanban[c].splice(ix,1)[0];item[3]=false;state.kanban[nxt].unshift(item);if(nxt==="Enrolled")toast("Enrolled! Fee invoice and parent-app invite sent automatically.");VIEWS.admissions()});
@@ -311,15 +519,18 @@ function renderChat(){
   $("#chat").scrollTop=9999;
 }
 function simEnquiry(){
-  const s=state.inst==="school", ar=state.lang==="ar";
+  const s=state.inst==="school", ar=state.lang==="ar", i=I(), ft=feeTax();
+  const fee = money(s? Math.round(i.avgFee*1.0267/100)*100 : 2400*i.avgFee/6000);
+  const taxEn = ft?` + ${ft}% ${LOC.tax}`:"", taxAr = ft?` + ضريبة ${ft}%`:"";
+  const appr = isGulfReg(i.reg)?` (${i.reg}-approved)`:"", apprAr = isGulfReg(i.reg)?` (معتمدة من ${i.reg})`:"";
   const script = s?[
     ["in", ar?"السلام عليكم، هل يوجد مقعد في الصف الثالث للعام القادم؟ وكم الرسوم؟":"Hi, do you have a Grade 3 seat for next year? What are the fees?"],
-    ["out", ar?"وعليكم السلام! نعم، يتوفر 6 مقاعد في الصف الثالث.\nالرسوم السنوية: 15,400 درهم (معتمدة من KHDA) + ضريبة 5%.\nهل تودّون حجز زيارة للمدرسة؟":"Welcome to Al Noor Indian School! Yes — 6 seats left in Grade 3.\nAnnual fee: AED 15,400 (KHDA-approved) + 5% VAT, payable in 3 instalments.\nWould you like to book a campus visit?"],
+    ["out", ar?`وعليكم السلام! نعم، يتوفر 6 مقاعد في الصف الثالث.\nالرسوم السنوية: ${fee}${apprAr}${taxAr}.\nهل تودّون حجز زيارة للمدرسة؟`:`Welcome to ${i.name}! Yes — 6 seats left in Grade 3.\nAnnual fee: ${fee}${appr}${taxEn}, payable in 3 instalments.\nWould you like to book a campus visit?`],
     ["in", ar?"نعم، يوم السبت إن أمكن":"Yes please, Saturday if possible"],
-    ["out", ar?"تم الحجز ✅ السبت 10:30 صباحًا.\nسنرسل لكم الموقع وقائمة المستندات المطلوبة.":"Booked ✅ Saturday 10:30 am.\nWe've sent the location pin and the document checklist (passport, Emirates ID, last report card)."]
+    ["out", ar?"تم الحجز ✅ السبت 10:30 صباحًا.\nسنرسل لكم الموقع وقائمة المستندات المطلوبة.":`Booked ✅ Saturday 10:30 am.\nWe've sent the location pin and the document checklist (${LOC.idDocs}).`]
   ]:[
     ["in", ar?"مرحبا، هل لديكم دفعة JEE مسائية؟":"Hi, do you have an evening JEE batch for Grade 11?"],
-    ["out", ar?"نعم! دفعة JEE 2027 المسائية: الأحد–الخميس 5–7 مساءً.\nالرسوم: 2,400 درهم للفصل + ضريبة 5%.\nهل تود حضور حصة تجريبية مجانية؟":"Yes! JEE 2027 Evening batch: Sun–Thu, 5–7 pm.\nFee: AED 2,400 per term + 5% VAT.\nWant a free demo class this week?"],
+    ["out", ar?`نعم! دفعة JEE 2027 المسائية: 5–7 مساءً.\nالرسوم: ${fee} للفصل${taxAr}.\nهل تود حضور حصة تجريبية مجانية؟`:`Yes! JEE 2027 Evening batch: ${LOC.weekText}, 5–7 pm.\nFee: ${fee} per term${taxEn}.\nWant a free demo class this week?`],
     ["in", ar?"نعم يوم الثلاثاء":"Yes, Tuesday"],
     ["out", ar?"تم الحجز ✅ الثلاثاء 5 مساءً.":"Booked ✅ Tuesday 5 pm demo class. See you there!"]
   ];
@@ -332,19 +543,20 @@ function simEnquiry(){
 }
 
 VIEWS.fees=()=>{
-  const inv=state.invoices, sum=(f)=>inv.filter(f).reduce((a,b)=>a+b.amt*1.05,0);
+  const inv=state.invoices, ft=feeTax()/100, sum=(f)=>inv.filter(f).reduce((a,b)=>a+b.amt*(1+ft),0), i=I();
+  const tx=`${LOC.tax} ${feeTax()}%`;
   $("#view").innerHTML=`
-  <h1>Fees, VAT & WhatsApp Reminders</h1><p class="sub">AED invoices with 5% VAT, instalment plans and pay-by-link reminders on WhatsApp. AI flags who is likely to pay late.</p>
-  <div class="grid g4">${kpi("Collected (shown families)",aed(sum(x=>x.st==="Paid")),"incl. VAT")}${kpi("Due this month",aed(sum(x=>x.st==="Due")),"")}${kpi("Overdue",aed(sum(x=>x.st==="Overdue")),`<span class="down">${inv.filter(x=>x.st==="Overdue").length} families</span>`)}${kpi("Avg. days to pay",state.inst==="school"?"9 days":"6 days",`<span class="up">was 21 days before Instivera</span>`)}</div>
+  <h1>${modName("fees")}</h1><p class="sub">${LOC.cur} invoices${ft?` with ${tx}`:""}, instalment plans and pay-by-link reminders on WhatsApp. AI flags who is likely to pay late.</p>
+  <div class="grid g4">${kpi("Collected (shown families)",money(sum(x=>x.st==="Paid")),ft?`incl. ${LOC.tax}`:"")}${kpi("Due this month",money(sum(x=>x.st==="Due")),"")}${kpi("Overdue",money(sum(x=>x.st==="Overdue")),`<span class="down">${inv.filter(x=>x.st==="Overdue").length} families</span>`)}${kpi("Avg. days to pay",state.inst==="school"?"9 days":"6 days",`<span class="up">was 21 days before Instivera</span>`)}</div>
   <div class="grid" style="grid-template-columns:1fr 300px;margin-top:14px;align-items:start">
   <div class="card">
     <div class="row between"><h2>Invoices</h2><div class="row"><button class="btn" id="selRisk">Select overdue + high risk</button><button class="btn wa" id="sendWa">Send WhatsApp reminders</button></div></div>
-    <table><thead><tr><th></th><th>Family</th><th>Student</th><th>Amount</th><th>VAT 5%</th><th>Total</th><th>Status</th><th>Late-pay risk</th></tr></thead><tbody>
-    ${inv.map((x,i)=>`<tr><td><input type="checkbox" data-i="${i}" ${x.sel?"checked":""} ${x.st==="Paid"?"disabled":""}></td><td>${x.fam}</td><td>${x.kid} · ${x.grade}</td><td>${aed(x.amt)}</td><td>${aed(x.amt*.05)}</td><td><b>${aed(x.amt*1.05)}</b></td>
+    <table><thead><tr><th></th><th>Family</th><th>Student</th><th>Amount</th>${ft?`<th>${tx}</th>`:""}<th>Total</th><th>Status</th><th>Late-pay risk</th></tr></thead><tbody>
+    ${inv.map((x,i)=>`<tr><td><input type="checkbox" data-i="${i}" ${x.sel?"checked":""} ${x.st==="Paid"?"disabled":""}></td><td>${x.fam}</td><td>${x.kid} · ${x.grade}</td><td>${money(x.amt)}</td>${ft?`<td>${money(x.amt*ft)}</td>`:""}<td><b>${money(x.amt*(1+ft))}</b></td>
     <td><span class="pill ${x.st==="Paid"?"p-green":x.st==="Due"?"p-amber":"p-red"}">${x.st}${x.days?` · ${x.days}d`:""}</span></td>
     <td>${x.st==="Paid"?"—":`<span class="pill ${x.risk>65?"p-red":x.risk>40?"p-amber":"p-gray"}">${x.risk}%</span>`}</td></tr>`).join("")}
     </tbody></table>
-    <p class="note">Instalments, sibling discounts and KHDA-approved fee heads are configured per school. Payments via card, Apple Pay and bank transfer through a UAE gateway.</p>
+    <p class="note">Instalments, sibling discounts and ${isGulfReg(i.reg)?i.reg+"-approved ":""}fee heads are configured per ${state.inst==="school"?"school":"centre"}. Payments via ${LOC.gateway}.${state.inst==="coaching"?(ft?` ${LOC.tax} at ${feeTax()}% applies to coaching fees.`:""):(LOC.feeTaxNote?" "+LOC.feeTaxNote:"")}</p>
   </div>
   <div><div class="phone"><div class="top">${I().name} · WhatsApp</div><div class="chat" id="waprev"><div class="note" style="text-align:center;margin-top:150px">Reminder preview appears here</div></div></div></div>
   </div>`;
@@ -353,8 +565,8 @@ VIEWS.fees=()=>{
   $("#sendWa").onclick=()=>{
     const sel=inv.filter(x=>x.sel); if(!sel.length) return toast("Select at least one family");
     const x=sel[0], ar=state.lang==="ar";
-    $("#waprev").innerHTML=`<div class="msg out">${ar?`عزيزي وليّ أمر ${x.kid}،\nنود تذكيركم بأن رسوم الفصل بقيمة ${aed(x.amt*1.05)} (شاملة الضريبة) مستحقة.\nادفع الآن بأمان: pay.instivera.ae/${x.kid.toLowerCase()}\nيمكنكم أيضًا اختيار الدفع على 3 أقساط.`:`Dear parent of ${x.kid},\nA gentle reminder that the term fee of ${aed(x.amt*1.05)} (incl. 5% VAT) is ${x.st==="Overdue"?`overdue by ${x.days} days`:"due on 15th"}.\n\nPay securely in 1 tap:\npay.instivera.ae/${x.kid.toLowerCase()}\n\nPrefer 3 instalments? Reply 2.`}</div>`;
-    setTimeout(()=>{if($("#waprev"))$("#waprev").innerHTML+=`<div class="msg in">${ar?"تم الدفع، شكرًا":"Paid now, thanks 👍"}</div><div class="msg out">${ar?"تم استلام الدفعة ✅ الإيصال الضريبي مرفق.":"Payment received ✅ Your VAT receipt is attached."}</div>`;x.st="Paid";x.sel=false;x.days=0;
+    $("#waprev").innerHTML=`<div class="msg out">${ar?`عزيزي وليّ أمر ${x.kid}،\nنود تذكيركم بأن رسوم الفصل بقيمة ${money(x.amt*(1+ft))}${ft?" (شاملة الضريبة)":""} مستحقة.\nادفع الآن بأمان: ${LOC.payHost}/${x.kid.toLowerCase()}\nيمكنكم أيضًا اختيار الدفع على 3 أقساط.`:`Dear parent of ${x.kid},\nA gentle reminder that the term fee of ${money(x.amt*(1+ft))}${ft?` (incl. ${tx})`:""} is ${x.st==="Overdue"?`overdue by ${x.days} days`:"due on 15th"}.\n\nPay securely in 1 tap:\n${LOC.payHost}/${x.kid.toLowerCase()}\n\nPrefer 3 instalments? Reply 2.`}</div>`;
+    setTimeout(()=>{if($("#waprev"))$("#waprev").innerHTML+=`<div class="msg in">${ar?"تم الدفع، شكرًا":"Paid now, thanks 👍"}</div><div class="msg out">${ar?"تم استلام الدفعة ✅ الإيصال الضريبي مرفق.":`Payment received ✅ Your ${ft?LOC.tax+" ":""}receipt is attached.`}</div>`;x.st="Paid";x.sel=false;x.days=0;
       setTimeout(()=>{if(state.view==="fees"&&$("#waprev")){const keep=$("#waprev").innerHTML;VIEWS.fees();$("#waprev").innerHTML=keep}},1200)},1600);
     toast(`Reminders sent to ${sel.length} families on WhatsApp`);
   };
@@ -363,15 +575,15 @@ VIEWS.fees=()=>{
 VIEWS.attendance=()=>{
   const s=state.inst==="school";
   const classes = s?["6A","6B","7A","7B","8A","8B","9A","9B"]:["JEE Eve","JEE Morn","NEET Wknd","Gr10 Maths","IGCSE Phy","Gr12 Chem"];
-  const days=["Sun","Mon","Tue","Wed","Thu"].concat(["Sun","Mon","Tue","Wed","Thu"]);
+  const days=LOC.week.concat(LOC.week);
   const col=v=>v>=95?"#1a9e5c":v>=90?"#64b98a":v>=85?"#d98b06":"#d64545";
   $("#view").innerHTML=`
   <h1>Attendance & Parent Alerts</h1><p class="sub">Teachers mark attendance in 30 seconds on their phone. Parents of absent students get an alert straight away.</p>
   <div class="grid g2" style="align-items:start">
   <div class="card"><h2>Last two weeks · % present</h2>
-    <div class="heat" style="grid-template-columns:80px repeat(10,1fr)">
+    <div class="heat" style="grid-template-columns:80px repeat(${days.length},1fr)">
       <div></div>${days.map(d=>`<div style="color:var(--muted)">${d}</div>`).join("")}
-      ${classes.map(c=>`<div style="color:var(--ink);font-weight:600;justify-content:start">${c}</div>`+days.map((d,k)=>{let v=rnd(86,99); if((c==="7B"||c==="NEET Wknd")&&k>5) v=rnd(78,86); return `<div style="background:${col(v)}">${v}</div>`}).join("")).join("")}
+      ${classes.map(c=>`<div style="color:var(--ink);font-weight:600;justify-content:start">${c}</div>`+days.map((d,k)=>{let v=rnd(86,99); if((c==="7B"||c==="NEET Wknd")&&k>=LOC.week.length+1) v=rnd(78,86); return `<div style="background:${col(v)}">${v}</div>`}).join("")).join("")}
     </div><p class="note">AI spotted ${s?"7B":"NEET Weekend"} dropping in week 2 and alerted the ${s?"class teacher":"batch mentor"}.</p></div>
   <div class="card"><div class="row between"><h2>Mark attendance · ${s?"Grade 7B":"JEE Evening"}</h2><span class="pill p-teal">Period 1</span></div>
     <table><tbody>${state.roll.map((r,i)=>`<tr><td>${r.name}</td><td style="text-align:end"><button class="btn ${r.p?"":"navy"}" data-r="${i}">${r.p?"Present":"Absent"}</button></td></tr>`).join("")}</tbody></table>
@@ -382,21 +594,21 @@ VIEWS.attendance=()=>{
 };
 
 VIEWS.exams=()=>{
-  const s=state.inst==="school", subj = s?["English","Maths","Science","Arabic"]:["Physics","Chemistry","Maths","Mock total"];
+  const s=state.inst==="school", subj = s?["English","Maths","Science",LOC.lang2]:["Physics","Chemistry","Maths","Mock total"];
   const g=state.gradebook;
   const grade=v=>v>=91?"A1":v>=81?"A2":v>=71?"B1":v>=61?"B2":v>=51?"C1":"C2";
   $("#view").innerHTML=`
-  <div class="row between"><div><h1>Exams, Report Cards & AI Comments</h1><p class="sub">${s?"CBSE grading for Grade 7B, Term 1. Arabic marks are recorded too, as the UAE requires.":"Mock test 4 · JEE 2027 Evening batch"}</p></div>
+  <div class="row between"><div><h1>Exams, Report Cards & AI Comments</h1><p class="sub">${s?`${boardShort()} grading for Grade 7B, Term 1.${LOC.arabic?" Arabic marks are recorded too, as the ministry requires.":""}`:"Mock test 4 · JEE 2027 Evening batch"}</p></div>
   <div class="row"><button class="btn" id="aiC">✦ Draft AI remarks</button><button class="btn pri" id="pub">Publish to parent app</button></div></div>
   <div class="card"><table><thead><tr><th>Student</th>${subj.map(x=>`<th>${x}</th>`).join("")}<th>Avg</th><th>${s?"Grade":"Rank"}</th><th style="width:38%">Teacher remark</th></tr></thead><tbody>
   ${g.map((r,i)=>{const av=Math.round(r.m.reduce((a,b)=>a+b)/4);return `<tr><td>${r.name}</td>${r.m.map(v=>`<td>${v}</td>`).join("")}<td><b>${av}</b></td><td>${s?grade(av):"#"+(g.slice().sort((a,b)=>b.m.reduce((x,y)=>x+y)-a.m.reduce((x,y)=>x+y)).indexOf(r)+1)}</td><td class="note">${r.c||"—"}</td></tr>`}).join("")}
   </tbody></table><p class="note">Remarks are drafts — the teacher edits or approves each one before publishing.</p></div>`;
   $("#aiC").onclick=()=>{g.forEach(r=>{const best=subj[r.m.indexOf(Math.max(...r.m))],weak=subj[r.m.indexOf(Math.min(...r.m))];r.c=`${r.name} shows real strength in ${best}${Math.max(...r.m)>90?", working at a distinction level":""}. ${weak} needs steadier practice — ${s?"short daily revision at home":"two extra problem sets a week"} will help. ${Math.min(...r.m)<60?"We'd like to meet parents to agree a plan.":"Keep up the good effort."}`});VIEWS.exams();toast("Remarks drafted for "+g.length+" students in 3 seconds")};
-  $("#pub").onclick=()=>toast("Published. Parents notified in English and Arabic.");
+  $("#pub").onclick=()=>toast(`Published. Parents notified in ${LOC.langs}.`);
 };
 
 VIEWS.batches=()=>{
-  const b=[["JEE 2027 · Evening","Sun–Thu 5–7 pm","Mr. Rao",48,52],["JEE 2027 · Morning","Sun–Thu 7–9 am","Mr. Rao",31,40],["NEET 2027 · Weekend","Fri–Sat 9–1","Dr. Ahmed",44,50],["Grade 10 Maths","Mon/Wed 4–5:30","Ms. Thomas",26,30],["IGCSE Physics","Tue/Thu 4–5:30","Mr. Saleh",18,24]];
+  const b=[["JEE 2027 · Evening",LOC.weekText+" 5–7 pm","Mr. Rao",48,52],["JEE 2027 · Morning",LOC.weekText+" 7–9 am","Mr. Rao",31,40],["NEET 2027 · Weekend",LOC.weekendText+" 9–1","Dr. Ahmed",44,50],["Grade 10 Maths","Mon/Wed 4–5:30","Ms. Thomas",26,30],["IGCSE Physics","Tue/Thu 4–5:30","Mr. Saleh",18,24]];
   $("#view").innerHTML=`
   <h1>Batches, Tests & Rank Lists</h1><p class="sub">Run every batch, test series and demo class from one place instead of Excel and WhatsApp groups.</p>
   <div class="grid g2" style="align-items:start">
@@ -413,18 +625,18 @@ VIEWS.batches=()=>{
 
 VIEWS.timetable=()=>{
   const s=state.inst==="school";
-  const days=["Mon","Tue","Wed","Thu","Fri"], periods=s?["P1","P2","P3","P4","P5","P6"]:["4:00","5:00","6:00","7:00"];
-  const subj=s?["English","Maths","Science","Arabic","Islamic / Moral","Social","Hindi","Computing","PE"]:["Physics","Chemistry","Maths","Biology","Doubt clinic"];
+  const days=LOC.week, last=days[days.length-1], dayName={Fri:"Friday",Sat:"Saturday",Thu:"Thursday"}[last]||last, periods=s?["P1","P2","P3","P4","P5","P6"]:["4:00","5:00","6:00","7:00"];
+  const subj=s?LOC.tt.subj:["Physics","Chemistry","Maths","Biology","Doubt clinic"];
   const cell=(p,d)=>{ if(!state.tt) return `<div style="color:#c0c7d3">—</div>`; const v=state.tt[p][d]; return `<div style="background:${v.c};border-color:${v.c}">${v.s}</div>`};
   $("#view").innerHTML=`
-  <div class="row between"><div><h1>AI Timetable</h1><p class="sub">${s?"Grade 7B · rules: 4 Arabic periods a week, Islamic Studies for Muslim students (Moral Education for others), Friday ends at 11:30.":"JEE Evening batch · rules: no faculty clash, max 2 hours per subject per day, Friday off."}</p></div>
+  <div class="row between"><div><h1>AI Timetable</h1><p class="sub">${s?"Grade 7B · rules: "+LOC.tt.text:`JEE Evening batch · rules: no faculty clash, max 2 hours per subject per day, ${dayName} off.`}</p></div>
   <button class="btn pri" id="gen">✦ Generate clash-free timetable</button></div>
-  <div class="card"><div class="tt"><div class="h"></div>${days.map(d=>`<div class="h">${d}</div>`).join("")}
+  <div class="card"><div class="tt" style="grid-template-columns:70px repeat(${days.length},1fr)"><div class="h"></div>${days.map(d=>`<div class="h">${d}</div>`).join("")}
   ${periods.map((p,pi)=>`<div class="h">${p}</div>`+days.map((d,di)=>cell(pi,di)).join("")).join("")}</div>
-  <div class="row" style="margin-top:12px">${(s?["Arabic ×4 ✓","Islamic/Moral ×3 ✓","No teacher clash ✓","Friday short day ✓"]:["No faculty clash ✓","Max 2h/subject/day ✓","Friday off ✓"]).map(x=>`<span class="pill ${state.tt?"p-green":"p-gray"}">${x}</span>`).join("")}</div></div>`;
+  <div class="row" style="margin-top:12px">${(s?LOC.tt.chips:["No faculty clash ✓","Max 2h/subject/day ✓",dayName+" off ✓"]).map(x=>`<span class="pill ${state.tt?"p-green":"p-gray"}">${x}</span>`).join("")}</div></div>`;
   $("#gen").onclick=()=>{
     const colors=["#e3f5f2","#e8eefc","#fdf3e1","#f1e8fb","#fdecec","#e6f6ee","#eef2f8","#fff7d6","#e9f7fb"];
-    state.tt=periods.map((p,pi)=>days.map((d,di)=>{ if(!s&&d==="Fri") return {s:"Off",c:"#f5f7fb"}; if(s&&d==="Fri"&&pi>3) return {s:"—",c:"#f5f7fb"}; const k=(pi*3+di*2+rnd(0,1))%subj.length; return {s:subj[k],c:colors[k%colors.length]}}));
+    state.tt=periods.map((p,pi)=>days.map((d,di)=>{ if(!s&&d===last) return {s:"Off",c:"#f5f7fb"}; if(s&&LOC.tt.short&&d===last&&pi>3) return {s:"—",c:"#f5f7fb"}; const k=(pi*3+di*2+rnd(0,1))%subj.length; return {s:subj[k],c:colors[k%colors.length]}}));
     VIEWS.timetable(); toast("Timetable generated in 2.1 seconds · 0 clashes");
   };
 };
@@ -432,26 +644,27 @@ VIEWS.timetable=()=>{
 VIEWS.parentapp=()=>{
   const ar=state.lang==="ar", s=state.inst==="school";
   $("#view").innerHTML=`
-  <h1>Parent App</h1><p class="sub">One app in Arabic and English. Switch the language at the top to see it in Arabic.</p>
+  <h1>Parent App</h1><p class="sub">${LOC.arabic?"One app in Arabic and English. Switch the language at the top to see it in Arabic.":"One app for every parent: fees, attendance, results, bus and notices."}</p>
   <div class="row" style="gap:30px;align-items:flex-start">
   <div class="phone app"><div class="top">${ar?"تطبيق أولياء الأمور":"Instivera Parent"}</div><div class="chat" style="gap:8px">
     <div class="appcard"><b>${ar?"ديا · الصف السابع ب":"Diya · "+(s?"Grade 7B":"JEE 2027")}</b><div class="note">${ar?INST[state.inst].nameAr:I().name}</div></div>
-    <div class="appcard" style="border-inline-start:4px solid var(--red)"><b>${ar?"رسوم مستحقة":"Fee due"}</b><div>${aed(s?5460:2520)} ${ar?"شاملة الضريبة":"incl. VAT"} · ${ar?"15 ديسمبر":"15 Dec"}</div><button class="btn pri" style="margin-top:6px;width:100%" onclick="toast('Apple Pay sheet opens — payment in 1 tap')">${ar?"ادفع الآن":"Pay now"}</button></div>
+    <div class="appcard" style="border-inline-start:4px solid var(--red)"><b>${ar?"رسوم مستحقة":"Fee due"}</b><div>${money((s?5200:2400)*(1+feeTax()/100))} ${feeTax()?(ar?"شاملة الضريبة":"incl. "+LOC.tax):""} · ${ar?"15 ديسمبر":"15 Dec"}</div><button class="btn pri" style="margin-top:6px;width:100%" onclick="toast('${LOC.payTap} opens — payment in 1 tap')">${ar?"ادفع الآن":"Pay now"}</button></div>
     <div class="appcard"><b>${ar?"الحضور":"Attendance"}</b><div>${ar?"96% هذا الشهر · غائب أمس":"96% this month · absent yesterday"}</div></div>
-    <div class="appcard"><b>${ar?"النتائج":"Results"}</b><div>${ar?"الرياضيات 92 · العلوم 88":(s?"Maths 92 · Science 88 · Arabic 81":"Mock 4: 271/300 · Rank #3")}</div></div>
-    ${s?`<div class="appcard"><b>${ar?"الحافلة 14":"Bus 14"}</b><div>${ar?"تصل خلال 7 دقائق":"Arriving in 7 min · Al Qusais 2"}</div></div>`:""}
+    <div class="appcard"><b>${ar?"النتائج":"Results"}</b><div>${ar?"الرياضيات 92 · العلوم 88":(s?`Maths 92 · Science 88 · ${LOC.lang2} 81`:"Mock 4: 271/300 · Rank #3")}</div></div>
+    ${s?`<div class="appcard"><b>${ar?"الحافلة 14":"Bus 14"}</b><div>${ar?"تصل خلال 7 دقائق":"Arriving in 7 min · "+routes()[0]}</div></div>`:""}
     <div class="appcard"><b>${ar?"إشعار":"Notice"}</b><div>${ar?"اجتماع أولياء الأمور الخميس 4 مساءً":"Parent–teacher meeting Thursday 4 pm"}</div></div>
   </div></div>
   <div class="card" style="max-width:420px"><h2>Why parents (and owners) like it</h2>
-  <div class="chk"><span class="box done">✓</span>Pay fees in one tap: card or Apple Pay, with VAT receipts</div>
+  <div class="chk"><span class="box done">✓</span>Pay fees in one tap with ${LOC.payTap}, with instant receipts</div>
   <div class="chk"><span class="box done">✓</span>Absence and bus alerts as they happen</div>
-  <div class="chk"><span class="box done">✓</span>Fully bilingual, laid out right to left in Arabic</div>
+  ${LOC.arabic?`<div class="chk"><span class="box done">✓</span>Fully bilingual, laid out right to left in Arabic</div>`:""}
   <div class="chk"><span class="box done">✓</span>Replaces 5+ WhatsApp groups and paper circulars</div>
   <div class="chk"><span class="box done">✓</span>Your school's own branding in the App Store and Play Store</div></div></div>`;
 };
 
 VIEWS.transport=()=>{
-  const r=[["Bus 14","Al Qusais 2 → School","Mr. Imran","On route · 7 min",42,"p-green"],["Bus 9","Muhaisnah 4 → School","Mr. Joseph","Arrived",38,"p-teal"],["Bus 21","Al Nahda 1 → School","Mr. Salim","Delayed 6 min",45,"p-amber"],["Bus 3","Mirdif → School","Mr. Raju","On route · 12 min",33,"p-green"]];
+  const ro=routes();
+  const r=[["Bus 14",ro[0]+" → School","Mr. Imran","On route · 7 min",42,"p-green"],["Bus 9",ro[1]+" → School","Mr. Joseph","Arrived",38,"p-teal"],["Bus 21",ro[2]+" → School","Mr. Salim","Delayed 6 min",45,"p-amber"],["Bus 3",ro[3]+" → School","Mr. Raju","On route · 12 min",33,"p-green"]];
   $("#view").innerHTML=`<h1>Transport & Live Bus Tracking</h1><p class="sub">Parents see the bus on the map; the school sees every route, driver and attendant log.</p>
   <div class="card"><table><thead><tr><th>Bus</th><th>Route</th><th>Driver</th><th>Students</th><th>Status</th><th></th></tr></thead><tbody>
   ${r.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td>${x[4]}</td><td><span class="pill ${x[5]}">${x[3]}</span></td><td><button class="btn" onclick="toast('Delay alert sent to ${x[4]} parents on ${x[0]}')">Notify parents</button></td></tr>`).join("")}</tbody></table>
@@ -459,31 +672,33 @@ VIEWS.transport=()=>{
 };
 
 VIEWS.compliance=()=>{
-  const packs=[["KHDA student census return","Termly"],["MoE / ESIS student data sync","Continuous"],["KHDA inspection evidence pack","On demand"],["Fee-increase justification report","Annual"],["CBSE APAAR / registration export","Annual"],["Emirati & Arabic-language staffing report","Annual"]];
-  const chk=[["Map Term 1 assessments to CBSE Global Curriculum structure",1],["Configure new competency-based report card",1],["Arabic & Islamic Studies marks inside the same report card",1],["Teacher training records uploaded",1],["Parent communication on curriculum change sent",1],["Student data audit (Emirates ID, passport) complete",1],["Fee heads reviewed against approved fee framework",1],["Timetable updated for new subject weights",1],["Data hosted in a UAE region (PDPL)",1],["Co-scholastic assessment rubrics finalised",0],["Board exam registration data verified",0],["Inspection evidence folders per standard",0]];
-  $("#view").innerHTML=`<h1>KHDA / ADEK / SPEA & CBSE Reports</h1><p class="sub">The reports regulators ask for, built from live data. No re-typing into spreadsheets.</p>
+  const {packs,chk,title}=compliancePack();
+  $("#view").innerHTML=`<h1>${modName("compliance")}</h1><p class="sub">The reports regulators ask for, built from live data. No re-typing into spreadsheets.</p>
   <div class="grid g2" style="align-items:start">
   <div class="card"><h2>Report packs</h2><table><tbody>${packs.map((p,i)=>`<tr><td><b>${p[0]}</b><div class="note">${p[1]}</div></td><td style="text-align:end">${state.compliance[i]?`<span class="pill p-green">Ready · exported</span>`:`<button class="btn" data-p="${i}">Generate</button>`}</td></tr>`).join("")}</tbody></table>
   <p class="note">Exact formats are configured per regulator during onboarding.</p></div>
-  <div class="card"><h2>CBSE Global Curriculum readiness · ${chk.filter(c=>c[1]).length}/${chk.length}</h2>${chk.map(c=>`<div class="chk"><span class="box ${c[1]?"done":""}">${c[1]?"✓":""}</span>${c[0]}</div>`).join("")}</div></div>`;
+  <div class="card"><h2>${title} · ${chk.filter(c=>c[1]).length}/${chk.length}</h2>${chk.map(c=>`<div class="chk"><span class="box ${c[1]?"done":""}">${c[1]?"✓":""}</span>${c[0]}</div>`).join("")}</div></div>`;
   document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{b.textContent="Generating…";setTimeout(()=>{state.compliance[b.dataset.p]=1;VIEWS.compliance();toast("Report generated from live data")},900)});
 };
 
 VIEWS.hr=()=>{
-  const s=state.inst==="school", n=I().staff, avg=s?9800:8200;
-  $("#view").innerHTML=`<h1>Staff, Payroll & WPS</h1><p class="sub">Leave, payroll and the WPS salary file in one run.</p>
-  <div class="grid g4">${kpi("Staff",n,"")}${kpi("On leave today",s?4:1,"")}${kpi("Monthly payroll",aed(n*avg),"")}${kpi("Next run","25 Dec","WPS file due")}</div>
-  <div class="card" style="margin-top:14px"><div class="row between"><h2>December payroll</h2><button class="btn pri" id="wps">Run payroll & export WPS SIF</button></div>
-  <table><thead><tr><th>Employee</th><th>Role</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Net</th></tr></thead><tbody>
-  ${[["Anita Varghese","Principal",22000],["Mohammed Saleh","Arabic teacher",9500],["Priya Nair","Maths teacher",8800],["Joseph D'Souza","Accountant",7600],["Imran Khan","Bus driver",3800]].map(x=>{const al=Math.round(x[2]*.35),de=rnd(0,600);return `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${aed(x[2])}</td><td>${aed(al)}</td><td>${aed(de)}</td><td><b>${aed(x[2]+al-de)}</b></td></tr>`}).join("")}</tbody></table></div>`;
-  $("#wps").onclick=()=>toast("Payroll done · WPS SIF file ready to upload to your bank");
+  const s=state.inst==="school", n=I().staff, avg=s?9800:8200, IN=LOC.code==="IN";
+  const staffRows = IN? [["Anita Kulkarni","Principal",22000],["Sunita Joshi","Hindi teacher",9500],["Priya Nair","Maths teacher",8800],["Joseph D'Souza","Accountant",7600],["Ramesh Pawar","Bus driver",3800]]
+                      : [["Anita Varghese","Principal",22000],["Mohammed Saleh","Arabic teacher",9500],["Priya Nair","Maths teacher",8800],["Joseph D'Souza","Accountant",7600],["Imran Khan","Bus driver",3800]];
+  $("#view").innerHTML=`<h1>${modName("hr")}</h1><p class="sub">Leave, payroll and the ${LOC.payrollFile} in one run.</p>
+  <div class="grid g4">${kpi("Staff",n,"")}${kpi("On leave today",s?4:1,"")}${kpi("Monthly payroll",money(n*avg),"")}${kpi("Next run","25 Dec",LOC.payrollFile+" due")}</div>
+  <div class="card" style="margin-top:14px"><div class="row between"><h2>December payroll</h2><button class="btn pri" id="wps">Run payroll & export ${IN?"PF / ESI files":LOC.payrollFile}</button></div>
+  <table><thead><tr><th>Employee</th><th>Role</th><th>Basic</th><th>Allowances</th><th>Deductions${IN?" (PF / ESI / PT)":""}</th><th>Net</th></tr></thead><tbody>
+  ${staffRows.map(x=>{const al=Math.round(x[2]*.35),de=IN?Math.round(x[2]*.12)+(x[2]+al<=4200?Math.round((x[2]+al)*.0075):0)+40:rnd(0,600);return `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${money(x[2])}</td><td>${money(al)}</td><td>${money(de)}</td><td><b>${money(x[2]+al-de)}</b></td></tr>`}).join("")}</tbody></table>
+  ${IN?`<p class="note">PF at 12% of basic, ESI at 0.75% where gross is within the ESI wage limit, plus state professional tax. ECR and ESI challan files are generated with the run.</p>`:""}</div>`;
+  $("#wps").onclick=()=>toast(LOC.payrollToast);
 };
 
 VIEWS.lms=()=>{
   const s=state.inst==="school";
   $("#view").innerHTML=`<h1>Learning Resources & Homework</h1><p class="sub">One library by grade and subject. Homework goes out with due dates and is tracked as it comes in.</p>
   <div class="card"><table><thead><tr><th>Resource</th><th>${s?"Grade":"Batch"}</th><th>Subject</th><th>Type</th><th>Submissions</th></tr></thead><tbody>
-  ${(s?[["Fractions practice set","Grade 5","Maths","Homework","41/44"],["Photosynthesis explainer","Grade 7","Science","Video",""],["Arabic reading — Unit 3","Grade 3","Arabic","Worksheet","38/40"],["Essay: My UAE","Grade 8","English","Homework","29/42"]]:[["Rotational motion DPP-12","JEE 2027","Physics","Problem set","44/48"],["Organic reactions map","NEET 2027","Chemistry","Notes",""],["Integration drill","JEE 2027","Maths","Problem set","39/48"]]).map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td><span class="pill p-teal">${x[3]}</span></td><td>${x[4]||"—"}</td></tr>`).join("")}</tbody></table></div>`;
+  ${(s?[["Fractions practice set","Grade 5","Maths","Homework","41/44"],["Photosynthesis explainer","Grade 7","Science","Video",""],[LOC.lang2+" reading — Unit 3","Grade 3",LOC.lang2,"Worksheet","38/40"],["Essay: My "+LOC.country,"Grade 8","English","Homework","29/42"]]:[["Rotational motion DPP-12","JEE 2027","Physics","Problem set","44/48"],["Organic reactions map","NEET 2027","Chemistry","Notes",""],["Integration drill","JEE 2027","Maths","Problem set","39/48"]]).map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td><span class="pill p-teal">${x[3]}</span></td><td>${x[4]||"—"}</td></tr>`).join("")}</tbody></table></div>`;
 };
 
 /* ---------- PLAN BUILDER ---------- */
@@ -492,31 +707,32 @@ VIEWS.plan=()=>{
   const avail=MODS.filter(m=>m.for.includes(inst));
   const paid=avail.filter(m=>!m.core);
   const allOn=paid.every(m=>en.has(m.id));
-  const per=paid.filter(m=>en.has(m.id)).reduce((a,m)=>a+m.price,0);
-  const effPer = allOn? BUNDLE[inst] : per;
-  const yearly = Math.max(effPer*i.students, en.size>1?MINIMUM[inst]:0);
-  const ala = paid.reduce((a,m)=>a+m.price,0);
+  const per=paid.filter(m=>en.has(m.id)).reduce((a,m)=>a+priceOf(m),0);
+  const effPer = allOn? bundleOf(inst) : per;
+  const yearly = Math.max(effPer*i.students, en.size>1?minimumOf(inst):0);
+  const ala = paid.reduce((a,m)=>a+priceOf(m),0);
+  const unit = i.unit==="students"?"student":"learner";
   $("#view").innerHTML=`
   <h1>${tr("buildPlan","Build your plan")}</h1><p class="sub">Start with the one problem that hurts most, or take the full ERP. Add modules any time; your data carries over.</p>
   <div class="grid" style="grid-template-columns:1fr 320px;align-items:start">
   <div>
-    <div class="row" style="margin-bottom:12px"><button class="btn navy" id="fullErp">Full ERP: everything (${BUNDLE[inst]} AED/${i.unit==="students"?"student":"learner"}/yr)</button><button class="btn" id="starter">Starter: Fees + Parent App</button><button class="btn" id="clear">Clear</button></div>
+    <div class="row" style="margin-bottom:12px"><button class="btn navy" id="fullErp">Full ERP: everything (${curFmt(bundleOf(inst),2)}/${unit}/yr)</button><button class="btn" id="starter">Starter: Fees + Parent App</button><button class="btn" id="clear">Clear</button></div>
     <div class="grid g2">${avail.map(m=>`<div class="mod ${en.has(m.id)?"on":""}">
-      <div class="row between"><b>${state.lang==="ar"?m.ar:m.en}</b>${m.core?`<span class="pill p-teal">Included</span>`:`<button class="switch ${en.has(m.id)?"on":""}" data-m="${m.id}" aria-label="toggle"></button>`}</div>
-      <div class="prob">Problem: ${m.prob}</div><div class="sol">${m.sol}</div>
-      ${m.core?"":`<div class="price">AED ${m.price} <span class="note">/ ${i.unit==="students"?"student":"learner"} / year</span></div>`}
+      <div class="row between"><b>${state.lang==="ar"?m.ar:modName(m.id)}</b>${m.core?`<span class="pill p-teal">Included</span>`:`<button class="switch ${en.has(m.id)?"on":""}" data-m="${m.id}" aria-label="toggle"></button>`}</div>
+      <div class="prob">Problem: ${m.prob}</div><div class="sol">${modSol(m)}</div>
+      ${m.core?"":`<div class="price">${curFmt(priceOf(m),2)} <span class="note">/ ${unit} / year</span></div>`}
     </div>`).join("")}</div>
   </div>
   <div class="card summary">
     <small class="note">${state.lang==="ar"?i.nameAr:i.name} · <input type="number" id="stu" value="${i.students}" style="width:80px"> ${i.unit}</small>
-    <div class="big" style="margin-top:10px">${aed(yearly)}<span class="note"> / year</span></div>
-    <div class="note">${aed(yearly/12)} per month equivalent · + 5% VAT</div>
-    <div class="note" style="margin-top:6px">${effPer} AED per ${i.unit==="students"?"student":"learner"} per year${allOn?` · <b class="up">bundle saves ${aed((ala-BUNDLE[inst])*i.students)}</b>`:""}</div>
+    <div class="big" style="margin-top:10px">${curFmt(yearly)}<span class="note"> / year</span></div>
+    <div class="note">${curFmt(yearly/12)} per month equivalent · ${LOC.vat?`+ ${LOC.vat}% ${LOC.tax}`:`no ${LOC.tax} in ${LOC.country}`}</div>
+    <div class="note" style="margin-top:6px">${curFmt(effPer,2)} per ${unit} per year${allOn?` · <b class="up">bundle saves ${curFmt((ala-bundleOf(inst))*i.students)}</b>`:""}</div>
     <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
-    ${enabledMods().map(m=>`<div class="row between" style="padding:3px 0"><span>${m.en}</span><span class="note">${m.core?"incl.":(allOn?"bundle":"AED "+m.price)}</span></div>`).join("")}
+    ${enabledMods().map(m=>`<div class="row between" style="padding:3px 0"><span>${modName(m.id)}</span><span class="note">${m.core?"incl.":(allOn?"bundle":curFmt(priceOf(m),2))}</span></div>`).join("")}
     <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
-    <div class="note">One-time onboarding: data migration, setup and training. From ${aed(inst==="school"?7500:2500)}.<br>Minimum ${aed(MINIMUM[inst])}/year. Indicative pricing for this demo.</div>
-    <button class="btn pri" style="width:100%;margin-top:12px" onclick="toast('Proposal PDF generated and shared on WhatsApp')">Send this proposal</button>
+    <div class="note">One-time onboarding: data migration, setup and training. From ${curFmt(onboardOf(inst))}.<br>Minimum ${curFmt(minimumOf(inst))}/year. Indicative pricing for this demo.</div>
+    ${DEMO?`<a class="btn pri" style="display:block;text-align:center;text-decoration:none;width:100%;margin-top:12px" target="_blank" rel="noopener" href="${waLink(`Hi Aryadev, I looked at the Instivera demo for ${i.name}. I'm interested in: ${enabledMods().filter(m=>!m.core).map(m=>modName(m.id)).join(", ")||"the owner dashboard"}. Can we talk?`)}">Discuss this plan on WhatsApp</a>`:`<button class="btn pri" style="width:100%;margin-top:12px" onclick="toast('Proposal PDF generated and shared on WhatsApp')">Send this proposal</button>`}
     <button class="btn" style="width:100%;margin-top:8px" onclick="go('overview')">See it in action →</button>
   </div></div>`;
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const id=b.dataset.m;en.has(id)?en.delete(id):en.add(id);renderShell();VIEWS.plan()});
@@ -549,6 +765,30 @@ const TOUR={
     ["plan","Close: build the plan live for their learner count and send the proposal."]
   ]
 };
+/* Prospect-facing guide, used on personalised links (the presenter script above is for live calls). */
+function prospectTour(){
+  const i=I(), n=i.name;
+  return {
+    school:[
+      ["overview",`This is the owner's view for ${n}: seats filled, fees collected vs overdue, attendance and AI alerts on one screen.`],
+      ["fees",`Click 'Select overdue + high risk', then 'Send WhatsApp reminders'. Watch a parent pay by link in one tap.`],
+      ["admissions",`Click 'Simulate a WhatsApp enquiry'. The bot answers fees and seats, books a visit, and the lead lands in your pipeline.`],
+      ["attendance",`Mark two students absent and submit. Their parents are alerted straight away.`],
+      ["exams",`Click 'Draft AI remarks'. Report-card comments are drafted in seconds, and teachers approve each one.`],
+      ["compliance",`${modName("compliance")}, built from live data. Click Generate on any pack.`],
+      ["parentapp",LOC.arabic?`Switch to العربية at the top: the parent app is fully bilingual, right to left.`:`The parent app: fees, attendance, results and bus alerts in one place, instead of five WhatsApp groups.`],
+      ["plan",`Build your plan: switch modules on or off and see the price for ${nf(i.students)} students. Start with one module or take the full ERP. Questions? Message Aryadev on WhatsApp from the banner at the top.`]
+    ],
+    coaching:[
+      ["overview",`The owner's view for ${n}: learners, fees, demo-class conversion and AI alerts.`],
+      ["admissions",`Click 'Simulate a WhatsApp enquiry': the bot shares batch timings and fees and books a free demo class.`],
+      ["batches",`Batch capacity, the demo-class to enrolment funnel, and rank lists shared after every mock test.`],
+      ["fees",`Term fees, instalments and WhatsApp pay-links, with a late-payment risk score per family.`],
+      ["exams",`Mock-test marks become ranks and AI feedback per learner.`],
+      ["plan",`Build your plan for ${nf(i.students)} learners and see the price live. Questions? Message Aryadev on WhatsApp from the banner at the top.`]
+    ]
+  };
+}
 function renderTour(){
   const t=TOUR[state.inst]; if(state.tour>=t.length) state.tour=t.length-1;
   const [v,txt]=t[state.tour];
@@ -563,7 +803,25 @@ $("#tourMin").onclick=()=>{$("#tour").classList.toggle("min");$("#tourMin").text
 document.querySelectorAll("#instSwitch button").forEach(b=>b.onclick=()=>{state.inst=b.dataset.inst;state.tour=0;seed();go(TOUR[state.inst][0][0]);renderTour()});
 $("#langBtn").onclick=()=>{state.lang=state.lang==="ar"?"en":"ar";go(state.view)};
 $("#planBtn").onclick=()=>go("plan");
-go(TOUR.school[0][0]); renderTour();
+async function boot(){
+  const slug=getSlug();
+  const backup={inst:{school:{...INST.school},coaching:{...INST.coaching}},tour:{school:TOUR.school,coaching:TOUR.coaching}};
+  if(slug){
+    try{ const d=await loadDemo(slug); if(d) applyDemo(d); else console.info("Unknown demo slug, showing the default demo:",slug) }
+    catch(e){ console.warn("Personalised demo failed, showing the default demo:",e); LOC=LOCALES.AE; DEMO=null; INST.school=backup.inst.school; INST.coaching=backup.inst.coaching; state.inst="school" }
+  }
+  try{
+    if(DEMO){ const pt=prospectTour(); TOUR.school=pt.school; TOUR.coaching=pt.coaching }
+    renderDemoChrome(); seed(); go(TOUR[state.inst][0][0]); renderTour();
+  }catch(e){
+    // never leave a blank page: fall back to the plain sample demo
+    console.warn("Render failed, falling back to the default demo:",e);
+    LOC=LOCALES.AE; DEMO=null; INST.school=backup.inst.school; INST.coaching=backup.inst.coaching; state.inst="school"; state.tour=0; TOUR.school=backup.tour.school; TOUR.coaching=backup.tour.coaching;
+    $("#prep").hidden=true; $("#instSwitch").hidden=false;
+    seed(); go(TOUR.school[0][0]); renderTour();
+  }
+}
+boot();
 </script>
 </body>
 </html>
