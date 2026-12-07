@@ -259,6 +259,8 @@ const PRICES = {
 };
 let LOC = LOCALES.AE;
 let DEMO = null;           // the demos.json entry when a personalised link is open
+const REP = ()=> (DEMO && DEMO.rep) || "Aryadev Chatterjee";   // optional "rep" in a demos.json entry
+const REP1 = ()=> REP().split(" ")[0];
 const DEFAULT_GREET = {school:"Mr. Varghese",coaching:"Ms. Fernandes"};
 const nf = (n,dp)=> n.toLocaleString(LOC.code==="IN"?"en-IN":"en-US",{maximumFractionDigits:dp||0,minimumFractionDigits:0});
 const curFmt = (n,dp)=> (LOC.sym||LOC.cur+" ")+nf(Math.round(n*Math.pow(10,dp||0))/Math.pow(10,dp||0),dp);   // local amount
@@ -357,7 +359,7 @@ function routes(){
   if(DEMO) return ["North zone","East zone","South zone","West zone"];
   return ["Al Qusais 2","Muhaisnah 4","Al Nahda 1","Mirdif"];
 }
-const waLink = t=> `https://wa.me/${LOC.wa}?text=${encodeURIComponent(t)}`;
+const waLink = t=> `https://wa.me/${(DEMO && DEMO.wa) || LOC.wa}?text=${encodeURIComponent(t)}`;
 function compliancePack(){
   const i=I(), reg=i.reg, b=boardShort();
   if(LOC.code==="IN"){
@@ -396,7 +398,7 @@ async function loadDemo(slug){
 const clean = v=> (v==null?"":String(v)).replace(/[<>`$\\]/g,"").trim().slice(0,120);
 const num = (v,lo,hi)=>{const n=Math.round(+v); return isFinite(n)&&n>=lo&&n<=hi? n : null};
 function applyDemo(raw){
-  const d={}; for(const k of ["institution","institutionAr","type","country","emirate","state","city","area","board","regulator","contact","greetName","curriculum"]) d[k]=clean(raw[k]);
+  const d={}; for(const k of ["institution","institutionAr","type","country","emirate","state","city","area","board","regulator","contact","greetName","curriculum","rep"]) d[k]=clean(raw[k]);
   if(!d.institution) throw new Error("demo entry has no institution");
   d.areas = Array.isArray(raw.areas)? raw.areas.map(clean).filter(Boolean) : null;
   d.sample = raw.sample===true;
@@ -427,8 +429,8 @@ function renderDemoChrome(){
   document.title = `${i.name} on Instivera · Personalised demo`;
   const m=document.createElement("meta"); m.name="robots"; m.content="noindex, nofollow"; document.head.appendChild(m);
   const p=$("#prep"); p.hidden=false;
-  p.innerHTML = `${DEMO.sample?`<span class="samp">SAMPLE</span>`:""}<span>Prepared for <b>${i.name}</b>${i.city?", "+i.city:""}</span><span class="note">by Aryadev Chatterjee · Codzo × Instivera</span><span class="spacer"></span>
-    <a class="btn wa" target="_blank" rel="noopener" href="${waLink(`Hi Aryadev, I've opened the Instivera demo for ${i.name}. Can we do a 10-minute walkthrough?`)}">Book a 10-min walkthrough on WhatsApp</a>`;
+  p.innerHTML = `${DEMO.sample?`<span class="samp">SAMPLE</span>`:""}<span>Prepared for <b>${i.name}</b>${i.city?", "+i.city:""}</span><span class="note">by ${REP()} · Codzo × Instivera</span><span class="spacer"></span>
+    <a class="btn wa" target="_blank" rel="noopener" href="${waLink(`Hi ${REP1()}, I've opened the Instivera demo for ${i.name}. Can we do a 10-minute walkthrough?`)}">Book a 10-min walkthrough on WhatsApp</a>`;
 }
 
 /* ---------------- RENDER SHELL ---------------- */
@@ -732,7 +734,7 @@ VIEWS.plan=()=>{
     ${enabledMods().map(m=>`<div class="row between" style="padding:3px 0"><span>${modName(m.id)}</span><span class="note">${m.core?"incl.":(allOn?"bundle":curFmt(priceOf(m),2))}</span></div>`).join("")}
     <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
     <div class="note">One-time onboarding: data migration, setup and training. From ${curFmt(onboardOf(inst))}.<br>Minimum ${curFmt(minimumOf(inst))}/year. Indicative pricing for this demo.</div>
-    ${DEMO?`<a class="btn pri" style="display:block;text-align:center;text-decoration:none;width:100%;margin-top:12px" target="_blank" rel="noopener" href="${waLink(`Hi Aryadev, I looked at the Instivera demo for ${i.name}. I'm interested in: ${enabledMods().filter(m=>!m.core).map(m=>modName(m.id)).join(", ")||"the owner dashboard"}. Can we talk?`)}">Discuss this plan on WhatsApp</a>`:`<button class="btn pri" style="width:100%;margin-top:12px" onclick="toast('Proposal PDF generated and shared on WhatsApp')">Send this proposal</button>`}
+    ${DEMO?`<a class="btn pri" style="display:block;text-align:center;text-decoration:none;width:100%;margin-top:12px" target="_blank" rel="noopener" href="${waLink(`Hi ${REP1()}, I looked at the Instivera demo for ${i.name}. I'm interested in: ${enabledMods().filter(m=>!m.core).map(m=>modName(m.id)).join(", ")||"the owner dashboard"}. Can we talk?`)}">Discuss this plan on WhatsApp</a>`:`<button class="btn pri" style="width:100%;margin-top:12px" onclick="toast('Proposal PDF generated and shared on WhatsApp')">Send this proposal</button>`}
     <button class="btn" style="width:100%;margin-top:8px" onclick="go('overview')">See it in action →</button>
   </div></div>`;
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const id=b.dataset.m;en.has(id)?en.delete(id):en.add(id);renderShell();VIEWS.plan()});
@@ -777,7 +779,7 @@ function prospectTour(){
       ["exams",`Click 'Draft AI remarks'. Report-card comments are drafted in seconds, and teachers approve each one.`],
       ["compliance",`${modName("compliance")}, built from live data. Click Generate on any pack.`],
       ["parentapp",LOC.arabic?`Switch to العربية at the top: the parent app is fully bilingual, right to left.`:`The parent app: fees, attendance, results and bus alerts in one place, instead of five WhatsApp groups.`],
-      ["plan",`Build your plan: switch modules on or off and see the price for ${nf(i.students)} students. Start with one module or take the full ERP. Questions? Message Aryadev on WhatsApp from the banner at the top.`]
+      ["plan",`Build your plan: switch modules on or off and see the price for ${nf(i.students)} students. Start with one module or take the full ERP. Questions? Message ${REP1()} on WhatsApp from the banner at the top.`]
     ],
     coaching:[
       ["overview",`The owner's view for ${n}: learners, fees, demo-class conversion and AI alerts.`],
@@ -785,7 +787,7 @@ function prospectTour(){
       ["batches",`Batch capacity, the demo-class to enrolment funnel, and rank lists shared after every mock test.`],
       ["fees",`Term fees, instalments and WhatsApp pay-links, with a late-payment risk score per family.`],
       ["exams",`Mock-test marks become ranks and AI feedback per learner.`],
-      ["plan",`Build your plan for ${nf(i.students)} learners and see the price live. Questions? Message Aryadev on WhatsApp from the banner at the top.`]
+      ["plan",`Build your plan for ${nf(i.students)} learners and see the price live. Questions? Message ${REP1()} on WhatsApp from the banner at the top.`]
     ]
   };
 }
