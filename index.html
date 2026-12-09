@@ -258,8 +258,65 @@ const LOCALES = {
       idDocs:"birth certificate, Aadhaar, transfer certificate",dataLaw:"DPDP Act",transportNote:"GPS logs and attendant checklists",
       lang2:"Hindi",dateLoc:"en-IN",edition:"India Edition",wa:"918637859578",
       tt:{text:"Hindi / regional-language periods, no teacher clash, Saturday half day.",chips:["Hindi ×5 ✓","No teacher clash ✓","Saturday half day ✓"],short:true,
-          subj:["English","Maths","Science","Hindi","Social Science","Sanskrit / Marathi","Computing","PE","Art"]}}
+          subj:["English","Maths","Science","Hindi","Social Science","Sanskrit / Marathi","Computing","PE","Art"]}},
+  /* fx = local currency per AED, approximate (Dec 2026); prices shown are indicative. */
+  BG:{code:"BG",country:"Bulgaria",cur:"EUR",sym:"€",fx:0.235,vat:20,tax:"VAT",feeTax:{school:0,coaching:0},
+      feeTaxNote:"Licensed vocational training is VAT-exempt in Bulgaria (Art. 41 VAT Act); 20% VAT applies to other services.",
+      reg:"NAVET",payroll:"NRA filings",payrollFile:"NRA Declarations 1 and 6",payrollToast:"Payroll done · NRA Declarations 1 and 6 ready to file",
+      gateway:"card, Apple Pay, Google Pay and bank transfer through a Bulgarian payment gateway",payTap:"card or Apple Pay",payHost:"pay.instivera.com",
+      week:["Mon","Tue","Wed","Thu","Fri"],weekText:"Mon–Fri",weekendText:"Sat–Sun",arabic:false,langs:"English and Bulgarian",
+      idDocs:"ID card, education certificate",dataLaw:"GDPR",transportNote:"route and attendant logs",
+      lang2:"Bulgarian",dateLoc:"en-GB",edition:"Bulgaria Edition",wa:"447576232092",
+      tt:{text:"No trainer clash, max 4 hours per group per day, practical sessions in the workshop.",chips:["No trainer clash ✓","Max 4h per group ✓","Workshop slots ✓"],short:false,
+          subj:["Bulgarian","Maths","English","Biology","History","IT","PE"]},
+      swap:[["IGCSE Physics","Excel course"],["Physics","Theory"],["Chemistry","Practice"],["Maths","Project"],["Dr. Ahmed","Dr. Ivanova"],["Ms. Thomas","Ms. Georgieva"],["Mr. Saleh","Mr. Petrov"],
+        ["Aarav","Ivan"],["Ayaan","Georgi"],["Meera","Elena"],["Omar","Nikolay"],["Sara","Desislava"],["Kabir","Petar"],["Anaya","Gergana"],["Rohan","Kaloyan"],
+        ["Layla","Yana"],["Vihaan","Martin"],["Isha","Teodora"],["Zayan","Aleksandar"],["Riya","Raya"],["Arjun","Boris"],["Fatima","Mila"],
+        ["JEE 2027 · Evening","Accounting · Evening group"],["JEE 2027 · Morning","Web design · Morning group"],["NEET 2027 · Weekend","Bookkeeping · Weekend group"],
+        ["an evening JEE batch for Grade 11","an evening accounting course"],["JEE 2027 batch","Accounting course"],["JEE scholarship test","Entry test"],["NEET weekend batch","Weekend bookkeeping group"],
+        ["NEET weekend","Weekend group"],["NEET Weekend","Weekend group"],["NEET Wknd","Bookkeeping Wknd"],["JEE Evening","Accounting Eve"],["JEE Morn","Web design AM"],["JEE Eve","Accounting Eve"],
+        ["Gr10 Maths","English B1"],["IGCSE Phy","Excel course"],["Gr12 Chem","Welding L2"],["Grade 10 Maths","English B1"],["Grade 11 PCM","Web design course"],["Grade 11","Accounting"],
+        ["NEET 2027","Bookkeeping course"],["JEE 2027","Accounting course"],["Doubt clinic","Practice lab"],
+        ["Al Mansoori family","Ivana Koleva"],["Patel family","Georgi Ivanov"],["Kapoor family","Elena Dimitrova"],["Joseph family","Petar Nikolov"],
+        ["Mrs. Haddad","Maria Petrova"],["Mr. Nair","Dimitar Georgiev"],["Mr. Fernandes","Nikolay Stoyanov"],["Rizwan","Stefan"],["Mr. Rao","Mr. Todorov"],["Diya","Viktoria"]]},
+  NZ:{code:"NZ",country:"New Zealand",cur:"NZD",sym:"NZ$",fx:0.47,vat:15,tax:"GST",feeTax:{school:15,coaching:15},
+      feeTaxNote:"Fees include 15% GST when your organisation is GST-registered.",
+      reg:"NZQA",payroll:"PAYE",payrollFile:"Inland Revenue payday filing",payrollToast:"Payroll done · payday filing ready for Inland Revenue",
+      gateway:"card, Apple Pay and bank transfer through a New Zealand payment gateway",payTap:"card or Apple Pay",payHost:"pay.instivera.com",
+      week:["Mon","Tue","Wed","Thu","Fri"],weekText:"Mon–Fri",weekendText:"Sat–Sun",arabic:false,langs:"English",
+      idDocs:"passport or birth certificate, NSN",dataLaw:"Privacy Act 2020",transportNote:"route and attendant logs",
+      lang2:"te reo Māori",dateLoc:"en-NZ",edition:"New Zealand Edition",wa:"447576232092",
+      tt:{text:"No tutor clash, max 2 hours per subject per day, Friday afternoons free.",chips:["No tutor clash ✓","Max 2h per subject ✓","Friday PM free ✓"],short:false,
+          subj:["English","Maths","Science","te reo Māori","Social Studies","Technology","PE"]},
+      swap:[["IGCSE Physics","NCEA Physics"],["Mr. Saleh","Mr. Kumar"],
+        ["Aarav","Oliver"],["Ayaan","Nikau"],["Meera","Charlotte"],["Omar","Noah"],["Sara","Amelia"],["Kabir","Jack"],["Anaya","Isla"],["Rohan","Leo"],
+        ["Layla","Ruby"],["Vihaan","Mason"],["Isha","Aroha"],["Zayan","Hunter"],["Riya","Mia"],["Arjun","George"],["Fatima","Grace"],
+        ["JEE 2027 · Evening","NCEA Level 2 · Evening"],["JEE 2027 · Morning","NCEA Level 3 · Morning"],["NEET 2027 · Weekend","Year 10 Maths · Saturday"],
+        ["an evening JEE batch for Grade 11","an evening NCEA Level 2 class"],["JEE 2027 batch","NCEA Level 2 intake"],["JEE scholarship test","Entry assessment"],["NEET weekend batch","Saturday intake"],
+        ["NEET weekend","Saturday intake"],["NEET Weekend","Saturday intake"],["NEET Wknd","Sat Year 10"],["JEE Evening","NCEA L2 Eve"],["JEE Morn","NCEA L3 AM"],["JEE Eve","NCEA L2 Eve"],
+        ["Gr10 Maths","Year 11 Maths"],["IGCSE Phy","NCEA Physics"],["Gr12 Chem","Year 13 Chem"],["Grade 10 Maths","Year 11 Maths"],["Grade 11 PCM","Level 2 sciences"],["Grade 11","Year 12"],
+        ["NEET 2027","NCEA Level 3"],["JEE 2027","NCEA Level 2"],["Doubt clinic","Study clinic"],
+        ["Al Mansoori family","Brown family"],["Patel family","Wilson family"],["Kapoor family","Taylor family"],["Joseph family","Ngata family"],
+        ["Mrs. Haddad","Mrs. Tane"],["Mr. Nair","Mr. Chen"],["Mr. Fernandes","Mr. Singh"],["Rizwan","Liam"],["Mr. Rao","Mr. Walker"],["Diya","Ava"]]}
 };
+/* Per-country wording swaps (BG, NZ): applied to rendered text so the coaching examples read local. */
+const _swapRe = new Map();
+function swapStr(t){
+  if(!LOC.swap||typeof t!=="string"||typeof state==="undefined"||state.inst!=="coaching") return t;
+  for(const [a,b] of LOC.swap){
+    if(t.indexOf(a)<0) continue;
+    let re=_swapRe.get(a); if(!re){ re=new RegExp("(?<![A-Za-z])"+a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![A-Za-z])","g"); _swapRe.set(a,re); }
+    t=t.replace(re,b);
+  }
+  return t;
+}
+function swapTree(root){
+  if(!LOC.swap||!root) return;
+  if(root.nodeType===3){ const v=swapStr(root.nodeValue); if(v!==root.nodeValue) root.nodeValue=v; return; }
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); const ns=[]; while(w.nextNode()) ns.push(w.currentNode);
+  ns.forEach(n=>{ const v=swapStr(n.nodeValue); if(v!==n.nodeValue) n.nodeValue=v; });
+}
+new MutationObserver(ms=>{ if(!LOC.swap||typeof state==="undefined"||state.inst!=="coaching") return; ms.forEach(m=>m.addedNodes.forEach(swapTree)); }).observe(document.documentElement,{childList:true,subtree:true});
 /* India has its own price list (INR per student per year). Indicative, to be confirmed with ReTechPrime. */
 const PRICES = {
   IN:{mods:{admissions:120,fees:150,attendance:70,exams:100,batches:120,timetable:50,parentapp:70,transport:70,compliance:100,hr:70,lms:60},
@@ -309,7 +366,7 @@ const state = {
 };
 const I = ()=>INST[state.inst];
 const $ = s=>document.querySelector(s);
-function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2400)}
+function toast(t){const e=$("#toast");e.textContent=swapStr(t);e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2400)}
 const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 
 /* seed data per institution */
@@ -810,7 +867,7 @@ function renderTour(){
   const t=TOUR[state.inst]; if(state.tour>=t.length) state.tour=t.length-1;
   const [v,txt]=t[state.tour];
   $("#tourStep").textContent=`DEMO GUIDE · STEP ${state.tour+1} OF ${t.length}`;
-  $("#tourText").textContent=txt;
+  $("#tourText").textContent=swapStr(txt);
 }
 $("#tourNext").onclick=()=>{const t=TOUR[state.inst];if(state.tour<t.length-1){state.tour++;const v=t[state.tour][0];state.enabled[state.inst].add(v);go(v);renderTour()}};
 $("#tourPrev").onclick=()=>{if(state.tour>0){state.tour--;const v=TOUR[state.inst][state.tour][0];state.enabled[state.inst].add(v);go(v);renderTour()}};
