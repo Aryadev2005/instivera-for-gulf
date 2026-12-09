@@ -381,7 +381,9 @@ function seed(){
     "Offer sent":[["Mr. Fernandes",s?"Grade 2":"NEET 2027","WhatsApp bot"],["Al Mansoori family",s?"Grade 4":"Grade 11 PCM","Walk-in"]],
     "Enrolled":[["Joseph family",s?"Grade 6":"JEE 2027","Referral"]]
   };
-  const fee = s?[5200,4800,6100,5600]:[2400,1800,3000];
+  // term fees (3 terms a year); for a personalised school demo, scale to that school's average annual fee
+  const tScale = (DEMO && s) ? (I().avgFee/3)/5425 : 1;
+  const fee = s?[5200,4800,6100,5600].map(v=>Math.round(v*tScale/100)*100):[2400,1800,3000];
   state.invoices = fam.slice(0,12).map((f,i)=>{
     const amt=fee[i%fee.length], st = i<4?"Overdue":(i<7?"Due":"Paid");
     return {fam:f+" family",kid:kids[i],grade:s?("Grade "+rnd(1,12)):["JEE 2027","NEET 2027","Grade 10 Maths"][i%3],amt,st,risk: st==="Paid"?0:rnd(st==="Overdue"?55:15, st==="Overdue"?92:60),sel:false,days: st==="Overdue"?rnd(8,40):0};
@@ -470,6 +472,8 @@ function applyDemo(raw){
   if(!d.institution) throw new Error("demo entry has no institution");
   d.areas = Array.isArray(raw.areas)? raw.areas.map(clean).filter(Boolean) : null;
   d.sample = raw.sample===true;
+  // optional "focus": open as a single-module demo (e.g. "fees") with the owner dashboard and plan only
+  d.focus = MODS.some(m=>m.id===raw.focus && !m.core && m.for.includes(raw.type==="coaching"?"coaching":"school")) ? raw.focus : "";
   const L = LOCALES[(d.country||"AE").toUpperCase()]; if(!L) throw new Error("unknown country "+d.country);
   const type = d.type==="coaching"?"coaching":"school";
   const base = INST[type];
@@ -863,6 +867,18 @@ function prospectTour(){
     ]
   };
 }
+/* Tour for a single-module ("focus") demo. Fees gets its own walkthrough; other modules reuse their prospect step. */
+function focusTour(id){
+  const i=I(), n=i.name, unit=i.unit==="students"?"student":"learner", fm=MODS.find(m=>m.id===id);
+  const steps = id==="fees" ? [
+    ["fees",`This is the fee desk for ${n}: every family's invoice in ${LOC.cur}, what has been collected, what is due and what is overdue. The late-pay risk column shows which families are likely to pay late.`],
+    ["fees",LOC.feeTaxNote?`${LOC.tax} is handled for you. ${LOC.feeTaxNote} Each payment gets a ${LOC.tax} receipt automatically.`:`Each payment gets a receipt automatically.`],
+    ["fees",`Click 'Select overdue + high risk', then 'Send WhatsApp reminders'. Each parent gets a pay-by-link on WhatsApp, with the option to split the term fee into instalments, and the receipt goes back by itself.`],
+    ["overview",`The owner dashboard comes free with it: fees collected vs overdue for ${n} and AI alerts, on one screen.`]
+  ] : (prospectTour()[state.inst].filter(x=>x[0]===id||x[0]==="overview"));
+  steps.push(["plan",`${modName(id)} on its own is ${curFmt(priceOf(fm),2)} per ${unit} per year. Add more modules any time and your data carries over. Questions? Message ${REP1()} on WhatsApp from the banner at the top.`]);
+  return steps;
+}
 function renderTour(){
   const t=TOUR[state.inst]; if(state.tour>=t.length) state.tour=t.length-1;
   const [v,txt]=t[state.tour];
@@ -885,7 +901,8 @@ async function boot(){
     catch(e){ console.warn("Personalised demo failed, showing the default demo:",e); LOC=LOCALES.AE; DEMO=null; INST.school=backup.inst.school; INST.coaching=backup.inst.coaching; state.inst="school" }
   }
   try{
-    if(DEMO){ const pt=prospectTour(); TOUR.school=pt.school; TOUR.coaching=pt.coaching }
+    if(DEMO){ const pt=prospectTour(); TOUR.school=pt.school; TOUR.coaching=pt.coaching;
+      if(DEMO.focus){ state.enabled[state.inst]=new Set(["overview",DEMO.focus]); TOUR[state.inst]=focusTour(DEMO.focus) } }
     renderDemoChrome(); seed(); go(TOUR[state.inst][0][0]); renderTour();
   }catch(e){
     // never leave a blank page: fall back to the plain sample demo

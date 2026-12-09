@@ -45726,5 +45726,28 @@
   "regulator": "NZQA",
   "created": "2026-12-07",
   "rep": "Sathish Dath"
+ },
+ "giis-dubai-fees-7q3m": {
+  "institution": "Global Indian International School Dubai",
+  "type": "school",
+  "country": "AE",
+  "emirate": "Dubai",
+  "city": "Dubai",
+  "area": "Al Quoz 1, Al Meydan Road",
+  "board": "CBSE",
+  "regulator": "KHDA",
+  "students": 1000,
+  "staff": 104,
+  "avgFee": 26812,
+  "contact": "Anjum Ali",
+  "greetName": "Ms. Ali",
+  "focus": "fees",
+  "areas": [
+   "Al Quoz",
+   "Al Barsha",
+   "Business Bay",
+   "Jumeirah Village Circle"
+  ],
+  "created": "2026-12-09"
  }
 }
