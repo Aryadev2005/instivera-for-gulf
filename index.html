@@ -742,7 +742,7 @@ VIEWS.plan=()=>{
     <small class="note">${state.lang==="ar"?i.nameAr:i.name} · <input type="number" id="stu" value="${i.students}" style="width:80px"> ${i.unit}</small>
     <div class="big" style="margin-top:10px">${curFmt(yearly)}<span class="note"> / year</span></div>
     <div class="note">${curFmt(yearly/12)} per month equivalent · ${LOC.vat?`+ ${LOC.vat}% ${LOC.tax}`:`no ${LOC.tax} in ${LOC.country}`}</div>
-    <div class="note" style="margin-top:6px">${curFmt(effPer,2)} per ${unit} per year${allOn?` · <b class="up">bundle saves ${curFmt((ala-bundleOf(inst))*i.students)}</b>`:(pk?` · <b class="up">${PACKS[pk].name} pack saves ${curFmt((per-packPrice(pk,inst))*i.students)}</b>`:"")}</div>
+    <div class="note" style="margin-top:6px">${curFmt(effPer,2)} per ${unit} per year${allOn?` · <b class="up">bundle saves ${curFmt((ala-bundleOf(inst))*i.students)}</b>`:(pk&&Math.max(per*i.students,minimumOf(inst))>yearly?` · <b class="up">${PACKS[pk].name} pack saves ${curFmt(Math.max(per*i.students,minimumOf(inst))-yearly)}</b>`:"")}</div>
     ${coachFlat?`<div class="note" style="margin-top:6px">Or a flat ${money(coachFlat.month)}/month for up to ${coachFlat.upto} learners.</div>`:""}
     <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
     ${enabledMods().map(m=>`<div class="row between" style="padding:3px 0"><span>${modName(m.id)}</span><span class="note">${m.core?"incl.":(allOn?"bundle":(pk?"pack":curFmt(priceOf(m),2)))}</span></div>`).join("")}
