@@ -164,31 +164,39 @@ const INST = {
 const MODS = [
   {id:"overview",ic:"OV",en:"Owner Dashboard",ar:"لوحة المالك",for:["school","coaching"],price:0,core:true,
    prob:"Owner has no single view of seats, fees and staff.",sol:"Live numbers + AI alerts on one screen. Included with every plan."},
-  {id:"admissions",ic:"AD",en:"Admissions & Enquiry CRM",ar:"القبول وإدارة الاستفسارات",for:["school","coaching"],price:10,
+  {id:"admissions",ic:"AD",en:"Admissions & Enquiry CRM",ar:"القبول وإدارة الاستفسارات",for:["school","coaching"],price:{school:8,coaching:8},
    prob:"Parent enquiries go cold inside WhatsApp chats and phone calls.",sol:"WhatsApp enquiry bot, pipeline from enquiry to enrolled, auto follow-ups."},
-  {id:"fees",ic:"FE",en:"Fees, VAT & WhatsApp Reminders",ar:"الرسوم والضريبة والتذكير عبر واتساب",for:["school","coaching"],price:12,
+  {id:"fees",ic:"FE",en:"Fees, VAT & WhatsApp Reminders",ar:"الرسوم والضريبة والتذكير عبر واتساب",for:["school","coaching"],price:{school:10,coaching:10},
    prob:"Fees arrive late; staff chase parents by phone every term.",sol:"AED invoices with 5% VAT, instalments, pay-by-link on WhatsApp, late-payment risk scoring."},
-  {id:"attendance",ic:"AT",en:"Attendance & Parent Alerts",ar:"الحضور وتنبيهات أولياء الأمور",for:["school","coaching"],price:6,
+  {id:"attendance",ic:"AT",en:"Attendance & Parent Alerts",ar:"الحضور وتنبيهات أولياء الأمور",for:["school","coaching"],price:{school:3,coaching:3},
    prob:"Absences are noticed late; parents are informed even later.",sol:"30-second roll call, instant WhatsApp/app alerts, class heatmaps."},
-  {id:"exams",ic:"EX",en:"Exams, Report Cards & AI Comments",ar:"الامتحانات وبطاقات التقارير",for:["school","coaching"],price:8,
+  {id:"exams",ic:"EX",en:"Exams, Report Cards & AI Comments",ar:"الامتحانات وبطاقات التقارير",for:["school","coaching"],price:{school:6,coaching:5},
    prob:"Teachers spend days writing report-card remarks.",sol:"CBSE/IGCSE gradebooks, AI-drafted remarks, one-click publish to parents."},
-  {id:"batches",ic:"BT",en:"Batches, Tests & Rank Lists",ar:"الدفعات والاختبارات وقوائم الترتيب",for:["coaching"],price:10,
+  {id:"batches",ic:"BT",en:"Batches, Tests & Rank Lists",ar:"الدفعات والاختبارات وقوائم الترتيب",for:["coaching"],price:{coaching:8},
    prob:"Batch timings, mock tests and ranks live in Excel and WhatsApp groups.",sol:"Batch scheduling, test series, auto rank lists, demo-class to enrolment tracking."},
-  {id:"timetable",ic:"TT",en:"AI Timetable",ar:"الجدول الذكي",for:["school","coaching"],price:4,
+  {id:"timetable",ic:"TT",en:"AI Timetable",ar:"الجدول الذكي",for:["school","coaching"],price:{school:3,coaching:3},
    prob:"Timetables take weeks and break when one teacher leaves.",sol:"Generates a clash-free timetable in seconds with UAE rules (Arabic, Islamic Studies, Friday short day)."},
-  {id:"parentapp",ic:"PA",en:"Parent App (Arabic / English)",ar:"تطبيق أولياء الأمور",for:["school","coaching"],price:6,
+  {id:"parentapp",ic:"PA",en:"Parent App (Arabic / English)",ar:"تطبيق أولياء الأمور",for:["school","coaching"],price:{school:5,coaching:4},
    prob:"Parents get updates from five different groups and apps.",sol:"One bilingual app: fees, attendance, results, notices, bus location."},
-  {id:"transport",ic:"TR",en:"Transport & Live Bus Tracking",ar:"النقل وتتبع الحافلات",for:["school"],price:6,
+  {id:"transport",ic:"TR",en:"Transport & Live Bus Tracking",ar:"النقل وتتبع الحافلات",for:["school"],price:{school:5},
    prob:"Parents call the school asking where the bus is.",sol:"Routes, live tracking, pickup alerts, RTA-ready attendant logs."},
-  {id:"compliance",ic:"KH",en:"KHDA / ADEK / SPEA & CBSE Reports",ar:"تقارير الهيئات التعليمية",for:["school"],price:8,
+  {id:"compliance",ic:"KH",en:"KHDA / ADEK / SPEA & CBSE Reports",ar:"تقارير الهيئات التعليمية",for:["school"],price:{school:7},
    prob:"Regulator returns and CBSE Global Curriculum changes eat admin weeks.",sol:"Pre-built report packs and a readiness checklist, exported from live data."},
-  {id:"hr",ic:"HR",en:"Staff, Payroll & WPS",ar:"الموظفون والرواتب ونظام حماية الأجور",for:["school","coaching"],price:6,
+  {id:"hr",ic:"HR",en:"Staff, Payroll & WPS",ar:"الموظفون والرواتب ونظام حماية الأجور",for:["school","coaching"],price:{school:6,coaching:4},
    prob:"Payroll and WPS salary files are prepared by hand.",sol:"Staff records, leave, payroll run and WPS SIF export."},
-  {id:"lms",ic:"LR",en:"Learning Resources & Homework",ar:"مصادر التعلم والواجبات",for:["school","coaching"],price:5,
+  {id:"lms",ic:"LR",en:"Learning Resources & Homework",ar:"مصادر التعلم والواجبات",for:["school","coaching"],price:{school:2,coaching:2},
    prob:"Notes and homework are scattered across drives and chats.",sol:"One library by grade and subject, homework with due dates and submissions."}
 ];
-const BUNDLE = {school:50, coaching:40};
-const MINIMUM = {school:15000, coaching:6000};
+const BUNDLE = {school:39, coaching:29};
+const MINIMUM = {school:12000, coaching:6000};
+const ONBOARD = {school:3500, coaching:2500};
+/* Packs: a fixed price per student when exactly these paid modules are on. */
+const PACKS = {
+  starter:{name:"Starter",mods:{school:["fees","parentapp","attendance"],coaching:["fees","parentapp","attendance"]},price:{school:14,coaching:13}},
+  growth:{name:"Growth",mods:{school:["fees","parentapp","attendance","admissions","exams"],coaching:["fees","parentapp","attendance","admissions","batches"]},price:{school:26,coaching:25}}
+};
+/* Coaching centres can also pay a flat monthly fee (AED). */
+const COACH_FLAT = [{upto:150,month:399},{upto:400,month:799}];
 
 /* ---------------- COUNTRY / LOCALE ----------------
    Every amount hard-coded in this file is in AED. money() converts it with LOC.fx.
@@ -266,10 +274,13 @@ const nf = (n,dp)=> n.toLocaleString(LOC.code==="IN"?"en-IN":"en-US",{maximumFra
 const curFmt = (n,dp)=> (LOC.sym||LOC.cur+" ")+nf(Math.round(n*Math.pow(10,dp||0))/Math.pow(10,dp||0),dp);   // local amount
 const money = n=> curFmt(n*LOC.fx);                                                        // AED amount, shown in local currency
 const roundLocal = v=> LOC.fx>=0.5 ? Math.round(v) : Math.round(v*20)/20;
-const priceOf = m=> m.core?0 : (PRICES[LOC.code]? PRICES[LOC.code].mods[m.id] : roundLocal(m.price*LOC.fx));
+const priceOf = m=> m.core?0 : (PRICES[LOC.code]? PRICES[LOC.code].mods[m.id] : roundLocal((m.price[state.inst]||0)*LOC.fx));
 const bundleOf = t=> PRICES[LOC.code]? PRICES[LOC.code].bundle[t] : roundLocal(BUNDLE[t]*LOC.fx);
 const minimumOf = t=> PRICES[LOC.code]? PRICES[LOC.code].minimum[t] : Math.round(MINIMUM[t]*LOC.fx/100)*100;
-const onboardOf = t=> PRICES[LOC.code]? PRICES[LOC.code].onboard[t] : Math.round((t==="school"?7500:2500)*LOC.fx/100)*100;
+const onboardOf = t=> PRICES[LOC.code]? PRICES[LOC.code].onboard[t] : Math.round(ONBOARD[t]*LOC.fx/100)*100;
+/* Which pack (if any) matches the paid modules that are on. No pack prices for India. */
+const packOf = (t,en)=>{ if(PRICES[LOC.code]) return null; const on=[...en].filter(id=>id!=="overview").sort().join(); return Object.keys(PACKS).find(k=>PACKS[k].mods[t].slice().sort().join()===on)||null; };
+const packPrice = (k,t)=> roundLocal(PACKS[k].price[t]*LOC.fx);
 const feeTax = ()=> LOC.feeTax[state.inst]||0;
 const isGulfReg = r=> /^(KHDA|ADEK|SPEA)$/.test(r);
 function regFor(code, place){
@@ -710,7 +721,9 @@ VIEWS.plan=()=>{
   const paid=avail.filter(m=>!m.core);
   const allOn=paid.every(m=>en.has(m.id));
   const per=paid.filter(m=>en.has(m.id)).reduce((a,m)=>a+priceOf(m),0);
-  const effPer = allOn? bundleOf(inst) : per;
+  const pk = allOn? null : packOf(inst,en);
+  const effPer = allOn? bundleOf(inst) : (pk? packPrice(pk,inst) : per);
+  const coachFlat = inst==="coaching" && !PRICES[LOC.code] ? COACH_FLAT.find(f=>i.students<=f.upto) : null;
   const yearly = Math.max(effPer*i.students, en.size>1?minimumOf(inst):0);
   const ala = paid.reduce((a,m)=>a+priceOf(m),0);
   const unit = i.unit==="students"?"student":"learner";
@@ -718,7 +731,7 @@ VIEWS.plan=()=>{
   <h1>${tr("buildPlan","Build your plan")}</h1><p class="sub">Start with the one problem that hurts most, or take the full ERP. Add modules any time; your data carries over.</p>
   <div class="grid" style="grid-template-columns:1fr 320px;align-items:start">
   <div>
-    <div class="row" style="margin-bottom:12px"><button class="btn navy" id="fullErp">Full ERP: everything (${curFmt(bundleOf(inst),2)}/${unit}/yr)</button><button class="btn" id="starter">Starter: Fees + Parent App</button><button class="btn" id="clear">Clear</button></div>
+    <div class="row" style="margin-bottom:12px"><button class="btn navy" id="fullErp">Full ERP: everything (${curFmt(bundleOf(inst),2)}/${unit}/yr)</button><button class="btn" id="starter">Starter: Fees + Parent App + Attendance${PRICES[LOC.code]?"":` (${curFmt(packPrice("starter",inst),2)})`}</button><button class="btn" id="growth">Growth: Starter + Admissions + ${inst==="school"?"Exams":"Batches"}${PRICES[LOC.code]?"":` (${curFmt(packPrice("growth",inst),2)})`}</button><button class="btn" id="clear">Clear</button></div>
     <div class="grid g2">${avail.map(m=>`<div class="mod ${en.has(m.id)?"on":""}">
       <div class="row between"><b>${state.lang==="ar"?m.ar:modName(m.id)}</b>${m.core?`<span class="pill p-teal">Included</span>`:`<button class="switch ${en.has(m.id)?"on":""}" data-m="${m.id}" aria-label="toggle"></button>`}</div>
       <div class="prob">Problem: ${m.prob}</div><div class="sol">${modSol(m)}</div>
@@ -729,9 +742,10 @@ VIEWS.plan=()=>{
     <small class="note">${state.lang==="ar"?i.nameAr:i.name} · <input type="number" id="stu" value="${i.students}" style="width:80px"> ${i.unit}</small>
     <div class="big" style="margin-top:10px">${curFmt(yearly)}<span class="note"> / year</span></div>
     <div class="note">${curFmt(yearly/12)} per month equivalent · ${LOC.vat?`+ ${LOC.vat}% ${LOC.tax}`:`no ${LOC.tax} in ${LOC.country}`}</div>
-    <div class="note" style="margin-top:6px">${curFmt(effPer,2)} per ${unit} per year${allOn?` · <b class="up">bundle saves ${curFmt((ala-bundleOf(inst))*i.students)}</b>`:""}</div>
+    <div class="note" style="margin-top:6px">${curFmt(effPer,2)} per ${unit} per year${allOn?` · <b class="up">bundle saves ${curFmt((ala-bundleOf(inst))*i.students)}</b>`:(pk?` · <b class="up">${PACKS[pk].name} pack saves ${curFmt((per-packPrice(pk,inst))*i.students)}</b>`:"")}</div>
+    ${coachFlat?`<div class="note" style="margin-top:6px">Or a flat ${money(coachFlat.month)}/month for up to ${coachFlat.upto} learners.</div>`:""}
     <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
-    ${enabledMods().map(m=>`<div class="row between" style="padding:3px 0"><span>${modName(m.id)}</span><span class="note">${m.core?"incl.":(allOn?"bundle":curFmt(priceOf(m),2))}</span></div>`).join("")}
+    ${enabledMods().map(m=>`<div class="row between" style="padding:3px 0"><span>${modName(m.id)}</span><span class="note">${m.core?"incl.":(allOn?"bundle":(pk?"pack":curFmt(priceOf(m),2)))}</span></div>`).join("")}
     <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
     <div class="note">One-time onboarding: data migration, setup and training. From ${curFmt(onboardOf(inst))}.<br>Minimum ${curFmt(minimumOf(inst))}/year. Indicative pricing for this demo.</div>
     ${DEMO?`<a class="btn pri" style="display:block;text-align:center;text-decoration:none;width:100%;margin-top:12px" target="_blank" rel="noopener" href="${waLink(`Hi ${REP1()}, I looked at the Instivera demo for ${i.name}. I'm interested in: ${enabledMods().filter(m=>!m.core).map(m=>modName(m.id)).join(", ")||"the owner dashboard"}. Can we talk?`)}">Discuss this plan on WhatsApp</a>`:`<button class="btn pri" style="width:100%;margin-top:12px" onclick="toast('Proposal PDF generated and shared on WhatsApp')">Send this proposal</button>`}
@@ -739,7 +753,8 @@ VIEWS.plan=()=>{
   </div></div>`;
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const id=b.dataset.m;en.has(id)?en.delete(id):en.add(id);renderShell();VIEWS.plan()});
   $("#fullErp").onclick=()=>{avail.forEach(m=>en.add(m.id));renderShell();VIEWS.plan()};
-  $("#starter").onclick=()=>{en.clear();["overview","fees","parentapp"].forEach(x=>en.add(x));renderShell();VIEWS.plan()};
+  $("#starter").onclick=()=>{en.clear();["overview",...PACKS.starter.mods[inst]].forEach(x=>en.add(x));renderShell();VIEWS.plan()};
+  $("#growth").onclick=()=>{en.clear();["overview",...PACKS.growth.mods[inst]].forEach(x=>en.add(x));renderShell();VIEWS.plan()};
   $("#clear").onclick=()=>{en.clear();en.add("overview");renderShell();VIEWS.plan()};
   $("#stu").onchange=e=>{i.students=Math.max(1,+e.target.value||1);VIEWS.plan()};
 };
